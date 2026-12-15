@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Comptes — CRM Harington</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Roboto+Slab:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/crm.css?v=1">
+</head>
+<body data-racine="../">
+<div class="app">
+  <nav class="nav" id="nav" aria-label="CRM"></nav>
+  <main>
+    <div class="entete">
+      <div><span class="muted small">CRM</span><h1>Comptes</h1></div>
+      <div class="actions">
+        <label>Rechercher<input type="search" id="recherche" placeholder="Nom, ville, secteur…"></label>
+        <label>Statut<select id="filtre-statut"><option value="">Tous</option></select></label>
+      </div>
+    </div>
+
+    <form id="form-compte" class="carte" novalidate>
+      <h2>Nouveau compte</h2>
+      <div class="champs">
+        <label>Nom de la société<input name="nom" required maxlength="200"></label>
+        <label>Statut<select name="statut"></select></label>
+        <label>Secteur<input name="secteur"></label>
+        <label>Ville<input name="ville"></label>
+        <label>SIREN<input name="siren" inputmode="numeric" pattern="[0-9]{9}" maxlength="9"></label>
+        <label>Site web<input name="site_web" type="url" placeholder="https://"></label>
+      </div>
+      <div><button class="bouton" type="submit">Ajouter le compte</button></div>
+      <p class="status" role="status"></p>
+    </form>
+
+    <div class="carte">
+      <h2 id="titre-liste">Tous les comptes</h2>
+      <div class="tableau" id="liste"><p class="muted">Chargement…</p></div>
+    </div>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="../assets/js/config.js?v=1"></script>
+<script src="../assets/js/crm.js?v=1"></script>
+<script src="../assets/js/comptes.js?v=1"></script>
+</body>
+</html>
