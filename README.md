@@ -59,3 +59,13 @@ Rubriques à construire : **Contacts**, **Pipeline** (opportunités par étape),
 3. Supabase › Authentication › URL Configuration : Site URL `https://crm.harrypilot.fr`, redirections `https://crm.harrypilot.fr/**` (et `http://localhost:8000/**` pour le développement).
 4. Après la création du premier compte, le passer administrateur :
    `update profils set role = 'admin' where email = '…';`
+
+## E-mails (Resend)
+
+Les e-mails de connexion partent par Resend (SMTP personnalisé de Supabase, expéditeur `@harrypilot.fr`).
+Modèles dans `supabase/templates/`, à coller dans Supabase › Authentication › Emails › Templates :
+
+| Modèle Supabase | Fichier | Objet |
+|---|---|---|
+| Confirm signup | `confirmation.html` | Confirmez votre adresse — CRM Harington |
+| Reset password | `reinitialisation.html` | Réinitialisez votre mot de passe — CRM Harington |

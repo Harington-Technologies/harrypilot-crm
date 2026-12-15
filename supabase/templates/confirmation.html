@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Confirmez votre adresse e-mail</title></head>
+<body style="margin:0; padding:0; background:#F2F5F9;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F2F5F9; padding:32px 16px;">
+  <tr><td align="center">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px; background:#FFFFFF; border:1px solid #D5DEEA; border-radius:12px; overflow:hidden; font-family:Poppins, Arial, Helvetica, sans-serif; color:#222B38;">
+      <tr><td style="background:#354866; padding:24px 32px;">
+        <img src="https://crm.harrypilot.fr/logo-harington.png" width="120" alt="Harington" style="display:block; border:0; width:120px; height:auto;">
+        <p style="margin:12px 0 0; font-size:13px; color:#D5DEEA;">CRM Harington</p>
+      </td></tr>
+      <tr><td style="padding:32px;">
+        <h1 style="margin:0 0 16px; font-size:22px; font-weight:600; color:#222B38;">Confirmez votre adresse e-mail</h1>
+        <p style="margin:0 0 24px; font-family:'Roboto Slab', Georgia, serif; font-size:15px; line-height:1.6; color:#4F5B6E;">Bonjour,<br><br>Votre compte sur le CRM Harington vient d'être créé. Confirmez votre adresse e-mail pour l'activer.</p>
+        <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:8px; background:#354866;">
+          <a href="{{ .ConfirmationURL }}" style="display:inline-block; padding:13px 24px; font-size:15px; font-weight:600; color:#FFFFFF; text-decoration:none; border-radius:8px;">Confirmer mon adresse</a>
+        </td></tr></table>
+        <p style="margin:24px 0 0; font-family:'Roboto Slab', Georgia, serif; font-size:13px; line-height:1.6; color:#4F5B6E;">Vous n'êtes pas à l'origine de cette demande ? Ignorez simplement cet e-mail : aucun compte ne sera activé.</p>
+        <p style="margin:16px 0 0; font-size:12px; line-height:1.5; color:#4F5B6E;">Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :<br><a href="{{ .ConfirmationURL }}" style="color:#354866; word-break:break-all;">{{ .ConfirmationURL }}</a></p>
+      </td></tr>
+      <tr><td style="padding:16px 32px; border-top:1px solid #E7ECF3; font-size:12px; color:#4F5B6E;">
+        E-mail automatique envoyé par crm.harrypilot.fr — merci de ne pas y répondre.
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>
