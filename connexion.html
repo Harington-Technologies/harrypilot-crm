@@ -31,7 +31,7 @@
         <label>Prénom<input name="prenom" autocomplete="given-name" required></label>
         <label>Nom<input name="nom" autocomplete="family-name" required></label>
       </div>
-      <label>Adresse e-mail Harington<input type="email" name="email" autocomplete="email" required></label>
+      <label>Adresse e-mail<input type="email" name="email" autocomplete="email" required></label>
       <label>Mot de passe (12 caractères minimum)<input type="password" name="mdp" autocomplete="new-password" minlength="12" required></label>
       <button class="bouton" type="submit">Créer mon compte</button>
       <p class="status" role="status"></p>
@@ -67,7 +67,6 @@
   });
   if (!db) { P.setStatus(document.querySelector('#form-connexion .status'), "Le CRM n'est pas encore relié à sa base de données.", 'error'); return; }
   db.auth.getSession().then(function (r) { if (r.data && r.data.session) aller(r.data.session); });
-  var harington = /@(harington\.fr|harington\.eu|harington-it\.fr)$/i;
 
   function envoi(id, fn) {
     var f = document.getElementById(id), st = f.querySelector('.status');
@@ -85,7 +84,7 @@
   });
   envoi('form-inscription', async function (d, st) {
     var email = d.get('email').trim();
-    if (!harington.test(email)) throw new Error('Adresse non autorisée');
+    // Le contrôle des adresses autorisées (domaines Harington + liste adresses_autorisees) est fait par la base.
     if ((d.get('mdp') || '').length < 12) throw new Error('Le mot de passe doit faire au moins 12 caractères.');
     var r = await db.auth.signUp({ email: email, password: d.get('mdp'), options: {
       data: { prenom: d.get('prenom').trim(), nom: d.get('nom').trim() },
