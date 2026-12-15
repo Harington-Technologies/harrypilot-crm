@@ -55,7 +55,7 @@ Rubriques à construire : **Contacts**, **Pipeline** (opportunités par étape),
 ## Mise en service
 
 1. Projet Supabase `harrypilot-crm` (région Paris) créé, migrations de `supabase/migrations/` appliquées.
-2. Renseigner la clé publishable dans `assets/js/config.js` (Supabase › Project Settings › API Keys).
+2. Clé publishable renseignée dans `assets/js/config.js` (Supabase › Project Settings › API Keys).
 3. Supabase › Authentication › URL Configuration : Site URL `https://crm.harrypilot.fr`, redirections `https://crm.harrypilot.fr/**` (et `http://localhost:8000/**` pour le développement).
 4. Après la création du premier compte, le passer administrateur :
    `update profils set role = 'admin' where email = '…';`
