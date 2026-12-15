@@ -41,7 +41,8 @@
     var m = (err && (err.message || err.error_description)) || '';
     if (/Invalid login credentials/i.test(m)) return 'E-mail ou mot de passe incorrect.';
     if (/Email not confirmed/i.test(m)) return "Votre adresse n'est pas encore confirmée : cliquez sur le lien reçu par e-mail.";
-    if (/Adresse non autorisée/i.test(m)) return 'Adresse non autorisée : utilisez votre adresse Harington.';
+    // Supabase masque l'erreur du déclencheur d'inscription : c'est le refus d'une adresse non autorisée.
+    if (/Adresse non autorisée|Database error saving new user/i.test(m)) return 'Adresse non autorisée : utilisez votre adresse Harington.';
     if (/rate limit|too many/i.test(m)) return 'Trop de tentatives : réessayez dans quelques minutes.';
     if (/row-level security|permission denied/i.test(m)) return 'Action non autorisée.';
     if (/duplicate key|comptes_nom_unique/i.test(m)) return 'Ce compte existe déjà.';
