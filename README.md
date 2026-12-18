@@ -22,10 +22,14 @@ Projet séparé du portail du siège ([my.harrypilot.fr](https://my.harrypilot.f
 | `index.html`, `connexion.html`, `reset.html` | Accueil, connexion / création de compte (adresses Harington uniquement), nouveau mot de passe |
 | `assets/js/config.js` | URL et clé publishable Supabase |
 | `assets/js/crm.js` | Client Supabase, `CRM.acces()` (session + profil + menu), utilitaires (`esc`, `eur`, `dateFr`, libellés) |
-| `comptes/` + `assets/js/comptes.js` | Liste filtrable et création des comptes — **page modèle à copier** pour les autres rubriques |
+| `candidats/index.html` + `candidats.js` | Recrutement : recherche (fonction SQL `rechercher_candidats`), filtres vivier / étape / disponibilité / chargé, création avec contrôle de doublon par e-mail |
+| `candidats/fiche.html` + `candidat-fiche.js` | Fiche candidat : profil, étape et chargé de recrutement (deux champs distincts), viviers, expériences, CV (bucket privé `cv`), actions, historique des étapes |
+| `candidats/pipeline.html` + `pipeline.js` | Pipeline par étape, glisser-déposer pour changer d'étape |
+| `comptes/` + `assets/js/comptes.js` | Liste filtrable et création des comptes |
 | `supabase/migrations/` | Schéma de la base, une migration par fichier (`AAAAMMJJHHMMSS_nom.sql`) |
 
-Rubriques à construire : **Contacts**, **Pipeline** (opportunités par étape), **Activités**. Elles sont déjà dans le menu (`CRM.MENU`, marquées `avenir`).
+Rubriques à construire : **Contacts**, **Besoins**, **Positionnements**, **Ressources**. Elles sont déjà dans le menu (`CRM.MENU`, marquées `avenir`).
+À venir côté IA : convertisseur de CV (Claude), recherche sémantique (colonne `candidats.embedding`, 1024 dimensions) et matching besoin → profils.
 
 ## Modèle de données
 
