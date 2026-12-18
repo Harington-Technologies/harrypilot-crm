@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Candidats — CRM Harington</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Roboto+Slab:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/crm.css?v=3">
+</head>
+<body data-racine="../">
+<div class="app">
+  <nav class="nav" id="nav" aria-label="CRM"></nav>
+  <main>
+    <div class="entete">
+      <div><span class="muted small">Recrutement</span><h1>Candidats <span class="muted" id="total" style="font-weight: 400"></span></h1></div>
+      <div class="actions"><button class="bouton cache" type="button" id="nouveau">+ Nouveau candidat</button></div>
+    </div>
+
+    <div class="carte">
+      <div class="filtres">
+        <label class="recherche">Recherche
+          <input type="search" id="q" placeholder="Compétences, titre, nom, e-mail… ex. « java spring tunis »" autocomplete="off"></label>
+        <label>Vivier<select id="f-vivier"><option value="">Tous</option></select></label>
+        <label>Étape<select id="f-etape"></select></label>
+        <label>Disponibilité<select id="f-dispo"></select></label>
+        <label>Chargé de recrutement<select id="f-responsable"><option value="">Tous</option></select></label>
+        <label class="case"><input type="checkbox" id="f-exclus"> Inclure « ne plus contacter »</label>
+      </div>
+    </div>
+
+    <div class="carte">
+      <div class="tableau" id="liste"><p class="muted">Chargement…</p></div>
+      <div class="pagination">
+        <span class="muted small" id="page-info"></span>
+        <button class="bouton secondaire" type="button" id="prec" disabled>Précédent</button>
+        <button class="bouton secondaire" type="button" id="suiv" disabled>Suivant</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<dialog id="dlg-nouveau">
+  <form class="carte" id="form-nouveau" method="dialog" novalidate>
+    <h2>Nouveau candidat</h2>
+    <div class="champs" style="grid-template-columns: repeat(2, minmax(0, 1fr))">
+      <label>Prénom<input name="prenom" autocomplete="off"></label>
+      <label>Nom<input name="nom" required autocomplete="off"></label>
+      <label style="grid-column: 1 / -1">Titre du profil<input name="titre" placeholder="ex. Ingénieur QA automatisation"></label>
+      <label>E-mail<input name="email" type="email" autocomplete="off"></label>
+      <label>Téléphone<input name="telephone" autocomplete="off"></label>
+      <label>Ville<input name="ville"></label>
+      <label>Source<select name="source"></select></label>
+    </div>
+    <p class="muted small" style="margin: 0">Bientôt : déposez un CV et la fiche se remplit toute seule.</p>
+    <div class="ligne-actions">
+      <button class="bouton" type="submit" value="ok">Créer la fiche</button>
+      <button class="bouton secondaire" type="button" id="annuler">Annuler</button>
+    </div>
+    <p class="status" role="status"></p>
+  </form>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="../assets/js/config.js?v=1"></script>
+<script src="../assets/js/crm.js?v=3"></script>
+<script src="../assets/js/candidats.js?v=1"></script>
+</body>
+</html>

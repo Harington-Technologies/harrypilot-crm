@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Candidat — CRM Harington</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Roboto+Slab:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/crm.css?v=3">
+</head>
+<body data-racine="../">
+<div class="app">
+  <nav class="nav" id="nav" aria-label="CRM"></nav>
+  <main>
+    <div class="entete">
+      <div>
+        <a class="small" href="index.html">← Candidats</a>
+        <h1 id="nom">…</h1>
+        <span class="muted" id="sous-titre"></span>
+      </div>
+      <div class="actions">
+        <label>Étape<select id="etape"></select></label>
+        <label>Chargé de recrutement<select id="responsable"><option value="">—</option></select></label>
+      </div>
+    </div>
+
+    <div class="carte" style="gap: 10px">
+      <div class="ligne-actions" style="justify-content: space-between">
+        <div class="puces" id="viviers"></div>
+        <select id="ajout-vivier" style="max-width: 260px"><option value="">+ Ajouter à un vivier</option></select>
+      </div>
+      <p class="status" id="status-entete" role="status"></p>
+    </div>
+
+    <div class="onglets" role="tablist">
+      <button role="tab" aria-selected="true" data-onglet="profil">Profil</button>
+      <button role="tab" aria-selected="false" data-onglet="experiences">Expériences</button>
+      <button role="tab" aria-selected="false" data-onglet="cv">CV</button>
+      <button role="tab" aria-selected="false" data-onglet="actions">Actions</button>
+      <button role="tab" aria-selected="false" data-onglet="historique">Historique</button>
+    </div>
+
+    <!-- Profil -->
+    <form class="carte" id="onglet-profil" novalidate>
+      <h2>Identité et coordonnées</h2>
+      <div class="champs">
+        <label>Civilité<select name="civilite"><option value="">—</option><option>M.</option><option>Mme</option></select></label>
+        <label>Prénom<input name="prenom"></label>
+        <label>Nom<input name="nom" required></label>
+        <label>E-mails (séparés par des virgules)<input name="emails"></label>
+        <label>Téléphones<input name="telephones"></label>
+        <label>LinkedIn<input name="linkedin" type="url" placeholder="https://"></label>
+        <label>Ville<input name="ville"></label>
+        <label>Code postal<input name="code_postal"></label>
+        <label>Pays<input name="pays"></label>
+      </div>
+      <h2>Profil</h2>
+      <div class="champs">
+        <label style="grid-column: 1 / -1">Titre<input name="titre"></label>
+        <label style="grid-column: 1 / -1">Résumé<textarea name="resume" rows="4"></textarea></label>
+        <label style="grid-column: 1 / -1">Compétences (séparées par des virgules)<input name="competences"></label>
+        <label style="grid-column: 1 / -1">Outils<input name="outils"></label>
+        <label>Domaines d'activité<input name="domaines_activite"></label>
+        <label>Secteurs d'expertise<input name="domaines_expertise"></label>
+        <label>Années d'expérience<input name="experience_annees" type="number" min="0" max="60"></label>
+        <label style="grid-column: 1 / -1">Diplômes (un par ligne)<textarea name="diplomes" rows="3"></textarea></label>
+        <label style="grid-column: 1 / -1">Langues (ex. Anglais : courant, Arabe : maternel)<input name="langues"></label>
+      </div>
+      <h2>Disponibilité et conditions</h2>
+      <div class="champs">
+        <label>Disponibilité<select name="disponibilite"></select></label>
+        <label>Disponible le<input name="disponible_le" type="date"></label>
+        <label>Mobilité (zones)<input name="zones_mobilite"></label>
+        <label>Contrat souhaité<select name="contrat_souhaite"></select></label>
+        <label>Salaire actuel (€ brut/an)<input name="salaire_actuel" type="number" min="0" step="100"></label>
+        <label>Salaire souhaité min<input name="salaire_souhaite_min" type="number" min="0" step="100"></label>
+        <label>Salaire souhaité max<input name="salaire_souhaite_max" type="number" min="0" step="100"></label>
+        <label>TJM souhaité min (€)<input name="tjm_souhaite_min" type="number" min="0" step="10"></label>
+        <label>TJM souhaité max (€)<input name="tjm_souhaite_max" type="number" min="0" step="10"></label>
+        <label>Source<select name="source"></select></label>
+        <label>Détail de la source<input name="source_detail"></label>
+        <label>Agence<input name="agence"></label>
+      </div>
+      <div class="ligne-actions">
+        <label class="case"><input type="checkbox" name="consentement"> Consentement RGPD recueilli</label>
+        <label class="case"><input type="checkbox" name="ne_plus_contacter"> Ne plus contacter</label>
+      </div>
+      <div class="ligne-actions">
+        <button class="bouton" type="submit">Enregistrer</button>
+        <p class="status" role="status"></p>
+      </div>
+    </form>
+
+    <!-- Expériences -->
+    <div class="carte cache" id="onglet-experiences">
+      <h2>Expériences</h2>
+      <div class="liste-items" id="liste-experiences"></div>
+      <form id="form-experience" class="champs" novalidate style="border-top: 1px solid var(--trait); padding-top: 16px">
+        <label>Poste<input name="poste" required></label>
+        <label>Société<input name="societe"></label>
+        <label>Début<input name="debut" type="month"></label>
+        <label>Fin (vide = en cours)<input name="fin" type="month"></label>
+        <label style="grid-column: 1 / -1">Compétences mises en œuvre<input name="competences"></label>
+        <label style="grid-column: 1 / -1">Description<textarea name="description" rows="3"></textarea></label>
+        <div class="ligne-actions" style="grid-column: 1 / -1"><button class="bouton secondaire" type="submit">Ajouter l'expérience</button><p class="status" role="status"></p></div>
+      </form>
+    </div>
+
+    <!-- CV -->
+    <div class="carte cache" id="onglet-cv">
+      <h2>CV</h2>
+      <div class="tableau" id="liste-cv"></div>
+      <form id="form-cv" class="ligne-actions" novalidate>
+        <input type="file" name="fichier" accept=".pdf,.doc,.docx,.odt,.txt" style="min-height: 0; padding: 8px">
+        <button class="bouton secondaire" type="submit">Déposer le CV</button>
+        <p class="status" role="status"></p>
+      </form>
+      <p class="muted small" style="margin: 0">PDF, Word ou texte, 10 Mo maximum. Bientôt : lecture automatique du CV et conversion au format Harington.</p>
+    </div>
+
+    <!-- Actions -->
+    <div class="carte cache" id="onglet-actions">
+      <h2>Actions</h2>
+      <form id="form-action" class="champs" novalidate>
+        <label>Type<select name="type"></select></label>
+        <label>Date<input name="date_activite" type="datetime-local"></label>
+        <label style="grid-column: span 2">Sujet<input name="sujet" required></label>
+        <label style="grid-column: 1 / -1">Compte rendu<textarea name="compte_rendu" rows="3"></textarea></label>
+        <div class="ligne-actions" style="grid-column: 1 / -1"><button class="bouton secondaire" type="submit">Ajouter l'action</button><p class="status" role="status"></p></div>
+      </form>
+      <div class="liste-items" id="liste-actions"></div>
+    </div>
+
+    <!-- Historique -->
+    <div class="carte cache" id="onglet-historique">
+      <h2>Historique des étapes</h2>
+      <div class="liste-items" id="liste-historique"></div>
+    </div>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="../assets/js/config.js?v=1"></script>
+<script src="../assets/js/crm.js?v=3"></script>
+<script src="../assets/js/candidat-fiche.js?v=1"></script>
+</body>
+</html>

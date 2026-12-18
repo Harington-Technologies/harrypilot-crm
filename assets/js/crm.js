@@ -25,8 +25,10 @@
     statut: { prospect: 'Prospect', client: 'Client', ancien_client: 'Ancien client', partenaire: 'Partenaire' },
     etape: { qualification: 'Qualification', besoin: 'Besoin', positionnement: 'Positionnement', proposition: 'Proposition',
              negociation: 'Négociation', gagnee: 'Gagnée', perdue: 'Perdue' },
-    activite: { rdv_decouverte: 'RDV découverte', rdv_suivi: 'RDV de suivi', rdv_autre: 'RDV autre', appel: 'Appel',
-                email: 'E-mail', note: 'Note', tache: 'Tâche' },
+    activite: { entretien_telephonique: 'Entretien téléphonique', entretien_visio: 'Entretien visio',
+                entretien_physique: 'Entretien physique', presentation_client: 'Présentation client', appel: 'Appel',
+                email: 'E-mail', linkedin: 'LinkedIn', note: 'Note', rappel: 'Rappel', tache: 'Tâche',
+                rdv_decouverte: 'RDV découverte', rdv_suivi: 'RDV de suivi', rdv_autre: 'RDV autre' },
     role: { commercial: 'Commercial', recruteur: 'Chargé de recrutement', directeur: 'Directeur commercial', admin: 'Administrateur' }
   };
 
@@ -53,21 +55,34 @@
   // ---------- Menu ----------
   // « avenir » : rubrique prévue, pas encore développée.
   var MENU = [
-    { nom: 'Comptes', href: 'comptes/index.html' },
-    { nom: 'Contacts', href: 'contacts/index.html', avenir: true },
-    { nom: 'Pipeline', href: 'pipeline/index.html', avenir: true },
-    { nom: 'Activités', href: 'activites/index.html', avenir: true }
+    { section: 'Recrutement', items: [
+      { nom: 'Candidats', href: 'candidats/index.html', actif: ['candidats/fiche.html'] },
+      { nom: 'Pipeline', href: 'candidats/pipeline.html' }
+    ] },
+    { section: 'Commerce', items: [
+      { nom: 'Comptes', href: 'comptes/index.html' },
+      { nom: 'Contacts', href: 'contacts/index.html', avenir: true },
+      { nom: 'Besoins', href: 'besoins/index.html', avenir: true },
+      { nom: 'Activités', href: 'activites/index.html', avenir: true }
+    ] },
+    { section: 'Ressources', items: [
+      { nom: 'Consultants', href: 'ressources/index.html', avenir: true }
+    ] }
   ];
   function menu(profil, page) {
     var nav = document.getElementById('nav');
     if (!nav) return;
     var html = '<div class="marque"><img src="' + racine + 'logo-harington.png" alt="Harington"><span>CRM</span></div><ul class="menu">';
-    MENU.forEach(function (x) {
-      html += x.avenir
-        ? '<li><span class="inactif">' + esc(x.nom) + ' <small>à venir</small></span></li>'
-        : '<li><a href="' + racine + x.href + '"' + (x.href === page ? ' aria-current="page"' : '') + '>' + esc(x.nom) + '</a></li>';
+    MENU.forEach(function (sec) {
+      html += '<li class="section">' + esc(sec.section) + '</li>';
+      sec.items.forEach(function (x) {
+        var courant = x.href === page || (x.actif || []).indexOf(page) >= 0;
+        html += x.avenir
+          ? '<li><span class="inactif">' + esc(x.nom) + ' <small>à venir</small></span></li>'
+          : '<li><a href="' + racine + x.href + '"' + (courant ? ' aria-current="page"' : '') + '>' + esc(x.nom) + '</a></li>';
+      });
     });
-    html += '<li><a href="https://my.harrypilot.fr/">Portail du siège ↗</a></li>';
+    html += '<li class="section">Liens</li><li><a href="https://my.harrypilot.fr/">Portail du siège ↗</a></li>';
     var nomAff = [profil.prenom, profil.nom].filter(Boolean).join(' ') || profil.email;
     var ini = (((profil.prenom || '').charAt(0) + (profil.nom || '').charAt(0)) || profil.email.charAt(0)).toUpperCase();
     html += '</ul><div class="moi"><span class="avatar" aria-hidden="true">' + esc(ini) + '</span><div><strong>' + esc(nomAff) +
@@ -78,6 +93,38 @@
       await db.auth.signOut({ scope: 'local' });
       location.replace(racine + 'connexion.html');
     });
+  }
+
+  // ---------- Listes de valeurs (table « listes ») ----------
+  var cacheListes = null;
+  async function listes() {
+    if (cacheListes) return cacheListes;
+    var r = await db.from('listes').select('liste, code, libelle, ordre').eq('actif', true).order('ordre');
+    cacheListes = {};
+    (r.data || []).forEach(function (x) { (cacheListes[x.liste] = cacheListes[x.liste] || []).push(x); });
+    return cacheListes;
+  }
+  function libelle(liste, code) {
+    var l = (cacheListes && cacheListes[liste]) || [];
+    for (var i = 0; i < l.length; i++) if (l[i].code === code) return l[i].libelle;
+    return code || '—';
+  }
+  function options(liste, choisi, vide) {
+    var l = (cacheListes && cacheListes[liste]) || [];
+    return (vide !== undefined ? '<option value="">' + esc(vide) + '</option>' : '') + l.map(function (x) {
+      return '<option value="' + esc(x.code) + '"' + (x.code === choisi ? ' selected' : '') + '>' + esc(x.libelle) + '</option>';
+    }).join('');
+  }
+  function nomComplet(p) { return p ? ([p.prenom, p.nom].filter(Boolean).join(' ') || p.email || '—') : '—'; }
+  // « a, b , c » → ['a','b','c']
+  function tableau(v) { return String(v || '').split(/[,;\n]/).map(function (x) { return x.trim(); }).filter(Boolean); }
+  function delai(d) {
+    if (!d) return '—';
+    var j = Math.floor((Date.now() - new Date(d)) / 86400000);
+    if (j < 1) return "aujourd'hui";
+    if (j < 31) return 'il y a ' + j + ' j';
+    if (j < 365) return 'il y a ' + Math.floor(j / 30) + ' mois';
+    return 'il y a ' + Math.floor(j / 365) + ' an' + (j >= 730 ? 's' : '');
   }
 
   // ---------- Accès ----------
@@ -100,12 +147,14 @@
       throw new Error('profil inactif');
     }
     profil.manager = profil.role === 'directeur' || profil.role === 'admin';
+    profil.recruteur = profil.manager || profil.role === 'recruteur';
     menu(profil, page);
     return { session: session, profil: profil };
   }
 
   window.CRM = {
     db: db, racine: racine, acces: acces, esc: esc, n0: n0, eur: eur, dateFr: dateFr,
-    LIBELLES: LIBELLES, setStatus: setStatus, errText: errText, MENU: MENU
+    LIBELLES: LIBELLES, setStatus: setStatus, errText: errText, MENU: MENU,
+    listes: listes, libelle: libelle, options: options, nomComplet: nomComplet, tableau: tableau, delai: delai
   };
 })();

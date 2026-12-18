@@ -7,7 +7,7 @@
 <title>Nouveau mot de passe — CRM Harington</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Roboto+Slab:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/crm.css?v=1">
+<link rel="stylesheet" href="assets/css/crm.css?v=3">
 </head>
 <body data-racine="">
 <div class="connexion">
@@ -20,7 +20,7 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="assets/js/config.js?v=1"></script>
-<script src="assets/js/crm.js?v=2"></script>
+<script src="assets/js/crm.js?v=3"></script>
 <script>
 (function () {
   'use strict';
@@ -32,7 +32,7 @@
     var r = await P.db.auth.updateUser({ password: mdp });
     if (r.error) { P.setStatus(st, P.errText(r.error), 'error'); return; }
     P.setStatus(st, 'Mot de passe enregistré. Redirection…', 'ok');
-    setTimeout(function () { location.replace('comptes/index.html'); }, 1200);
+    setTimeout(function () { location.replace('candidats/index.html'); }, 1200);
   });
 })();
 </script>
