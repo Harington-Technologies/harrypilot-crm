@@ -111,8 +111,39 @@
       l.map(function (x) {
         return '<tr><td>' + esc(x.nom_fichier || x.chemin) + (x.principal ? ' <span class="badge">principal</span>' : '') + '</td><td>' +
           (x.taille ? Math.round(x.taille / 1024) + ' Ko' : '—') + '</td><td>' + C.dateFr(x.ajoute_le) +
-          '</td><td><button class="bouton secondaire" type="button" data-ouvrir="' + esc(x.chemin) + '">Ouvrir</button></td></tr>';
+          '</td><td><div class="ligne-actions" style="justify-content: flex-end"><button class="bouton secondaire" type="button" data-ouvrir="' + esc(x.chemin) + '">Ouvrir</button>' +
+          (peutModifier ? '<button class="bouton secondaire" type="button" data-analyser="' + x.id + '" data-chemin="' + esc(x.chemin) + '">Analyser</button>' : '') + '</div></td></tr>';
       }).join('') + '</tbody></table>' : '<p class="muted">Aucun CV.</p>';
+  }
+
+  // ---------- Convertisseur de CV ----------
+  var derniereAnalyse = null;
+  async function lancerAnalyse(chemin, cvId) {
+    var st = $('status-analyse');
+    derniereAnalyse = null;
+    $('apercu-analyse').innerHTML = '';
+    $('completer').classList.add('cache'); $('remplacer').classList.add('cache');
+    $('dlg-analyse').showModal();
+    C.setStatus(st, "Lecture du CV par l'IA… (10 à 30 secondes)");
+    try {
+      var res = await window.CV_IA.analyser(chemin, cvId);
+      derniereAnalyse = res.fiche;
+      $('apercu-analyse').innerHTML = window.CV_IA.apercu(res.fiche);
+      C.setStatus(st, 'Choisissez comment l\'appliquer à la fiche.', 'ok');
+      $('completer').classList.remove('cache'); $('remplacer').classList.remove('cache');
+    } catch (err) { C.setStatus(st, C.errText(err), 'error'); }
+  }
+  async function appliquerAnalyse(ecraser) {
+    if (!derniereAnalyse) return;
+    var st = $('status-analyse');
+    if (ecraser && !confirm('Remplacer les informations de la fiche par celles du CV ?')) return;
+    C.setStatus(st, 'Mise à jour de la fiche…');
+    try {
+      cand = await window.CV_IA.appliquer(cand, derniereAnalyse, ecraser);
+      entete(); remplirProfil(); langues(); experiences();
+      C.setStatus(st, 'Fiche mise à jour.', 'ok');
+      setTimeout(function () { $('dlg-analyse').close(); }, 900);
+    } catch (err) { C.setStatus(st, C.errText(err), 'error'); }
   }
 
   // ---------- Actions ----------
@@ -240,10 +271,33 @@
       if (up.error) { C.setStatus(st, C.errText(up.error), 'error'); return; }
       var dejaUn = await db.from('candidat_cv').select('id', { count: 'exact', head: true }).eq('candidat_id', id);
       var r = await db.from('candidat_cv').insert({ candidat_id: id, chemin: chemin, nom_fichier: fichier.name, type_mime: fichier.type,
-        taille: fichier.size, principal: !dejaUn.count });
+        taille: fichier.size, principal: !dejaUn.count }).select('id').single();
       if (r.error) { C.setStatus(st, C.errText(r.error), 'error'); return; }
       fc.reset(); C.setStatus(st, 'CV déposé.', 'ok'); cvs();
+      if (/\.(pdf|docx|txt)$/i.test(chemin)) lancerAnalyse(chemin, r.data.id);
     });
+
+    $('completer').addEventListener('click', function () { appliquerAnalyse(false); });
+    $('remplacer').addEventListener('click', function () { appliquerAnalyse(true); });
+    $('fermer-analyse').addEventListener('click', function () { $('dlg-analyse').close(); });
+    $('liste-cv').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-analyser]'); if (!b) return;
+      lancerAnalyse(b.dataset.chemin, Number(b.dataset.analyser));
+    });
+
+    // CV venant de « Créer depuis un CV » (doublon détecté) : on le rattache à cette fiche
+    var cvImporte = new URLSearchParams(location.search).get('cv');
+    if (cvImporte) {
+      history.replaceState(null, '', location.pathname + '?id=' + id);
+      var deja = await db.from('candidat_cv').select('id').eq('chemin', cvImporte).maybeSingle();
+      var cvId = deja.data && deja.data.id;
+      if (!cvId) {
+        var ins = await db.from('candidat_cv').insert({ candidat_id: id, chemin: cvImporte, nom_fichier: cvImporte.split('/').pop().replace(/^\d+-/, '') }).select('id').single();
+        cvId = ins.data && ins.data.id;
+      }
+      cvs();
+      if (cvId) lancerAnalyse(cvImporte, cvId);
+    }
 
     actionsEtCv(acc);
   }).catch(function () { /* message déjà affiché */ });

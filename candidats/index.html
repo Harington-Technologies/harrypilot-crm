@@ -7,7 +7,7 @@
 <title>Candidats — CRM Harington</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Roboto+Slab:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/crm.css?v=4">
+<link rel="stylesheet" href="../assets/css/crm.css?v=5">
 </head>
 <body data-racine="../">
 <div class="app">
@@ -15,7 +15,10 @@
   <main>
     <div class="entete">
       <div><span class="muted small">Recrutement</span><h1>Candidats <span class="muted" id="total" style="font-weight: 400"></span></h1></div>
-      <div class="actions"><button class="bouton cache" type="button" id="nouveau">+ Nouveau candidat</button></div>
+      <div class="actions">
+        <button class="bouton cache" type="button" id="depuis-cv">Créer depuis un CV</button>
+        <button class="bouton secondaire cache" type="button" id="nouveau">+ Saisie manuelle</button>
+      </div>
     </div>
 
     <div class="carte">
@@ -62,9 +65,28 @@
   </form>
 </dialog>
 
+<dialog id="dlg-cv" style="max-width: 760px">
+  <div class="carte">
+    <h2>Créer une fiche depuis un CV</h2>
+    <form id="form-cv" class="ligne-actions" novalidate>
+      <input type="file" name="fichier" accept=".pdf,.docx,.txt" style="min-height: 0; padding: 8px">
+      <button class="bouton" type="submit">Analyser le CV</button>
+    </form>
+    <p class="muted small" style="margin: 0">PDF (même scanné), Word .docx ou texte. L'IA remplit la fiche en 10 à 30 secondes ; vous validez avant création. Les données sensibles (naissance, nationalité, situation familiale) ne sont jamais reprises.</p>
+    <p class="status" id="status-cv" role="status"></p>
+    <div id="doublons"></div>
+    <div id="apercu"></div>
+    <div class="ligne-actions">
+      <button class="bouton cache" type="button" id="creer-cv">Créer la fiche</button>
+      <button class="bouton secondaire" type="button" id="fermer-cv">Fermer</button>
+    </div>
+  </div>
+</dialog>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="../assets/js/config.js?v=1"></script>
 <script src="../assets/js/crm.js?v=3"></script>
-<script src="../assets/js/candidats.js?v=1"></script>
+<script src="../assets/js/cv-ia.js?v=1"></script>
+<script src="../assets/js/candidats.js?v=2"></script>
 </body>
 </html>

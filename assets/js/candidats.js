@@ -95,7 +95,59 @@
       if (tr && !e.target.closest('a')) location.href = 'fiche.html?id=' + tr.dataset.id;
     });
 
-    // Création (recruteurs et managers)
+    // Création depuis un CV (convertisseur IA)
+    if (acc.profil.recruteur) {
+      var analyse = null;
+      $('depuis-cv').classList.remove('cache');
+      $('depuis-cv').addEventListener('click', function () {
+        analyse = null; $('form-cv').reset(); $('apercu').innerHTML = ''; $('doublons').innerHTML = '';
+        $('creer-cv').classList.add('cache'); C.setStatus($('status-cv'), '');
+        $('dlg-cv').showModal();
+      });
+      $('fermer-cv').addEventListener('click', function () { $('dlg-cv').close(); });
+      $('form-cv').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var st = $('status-cv'), fichier = this.elements.fichier.files[0], b = this.querySelector('[type=submit]');
+        if (!fichier) { C.setStatus(st, 'Choisissez un fichier.', 'error'); return; }
+        b.disabled = true; $('apercu').innerHTML = ''; $('doublons').innerHTML = ''; $('creer-cv').classList.add('cache');
+        try {
+          C.setStatus(st, 'Envoi du CV…');
+          var chemin = await window.CV_IA.deposer(fichier, 'import');
+          C.setStatus(st, "Lecture du CV par l'IA… (10 à 30 secondes)");
+          analyse = await window.CV_IA.analyser(chemin);
+          analyse.chemin = chemin; analyse.fichier = fichier;
+          $('apercu').innerHTML = window.CV_IA.apercu(analyse.fiche);
+          if ((analyse.doublons || []).length) {
+            $('doublons').innerHTML = '<div class="bandeau"><strong>Ce candidat existe peut-être déjà :</strong><ul style="margin: 6px 0 0">' +
+              analyse.doublons.map(function (d) {
+                return '<li><a href="fiche.html?id=' + d.id + '&cv=' + encodeURIComponent(chemin) + '">' + esc([d.prenom, d.nom].filter(Boolean).join(' ')) +
+                  '</a> — ' + esc(d.titre || '') + ' <span class="muted">(' + esc(d.motif) + ')</span></li>';
+              }).join('') + '</ul><span class="small">Cliquez sur un nom pour lui rattacher ce CV plutôt que de créer un doublon.</span></div>';
+          }
+          C.setStatus(st, 'Vérifiez la fiche proposée.', 'ok');
+          $('creer-cv').classList.remove('cache');
+        } catch (err) { C.setStatus(st, C.errText(err), 'error'); }
+        b.disabled = false;
+      });
+      $('creer-cv').addEventListener('click', async function () {
+        if (!analyse) return;
+        var st = $('status-cv'), b = this; b.disabled = true;
+        try {
+          C.setStatus(st, 'Création de la fiche…');
+          var ligne = window.CV_IA.versCandidat(analyse.fiche);
+          ligne.responsable_id = acc.profil.id;
+          var r = await db.from('candidats').insert(ligne).select('id').single();
+          if (r.error) throw r.error;
+          await window.CV_IA.ajouterDetails(r.data.id, analyse.fiche, false);
+          await db.from('candidat_cv').insert({ candidat_id: r.data.id, chemin: analyse.chemin, nom_fichier: analyse.fichier.name,
+            type_mime: analyse.fichier.type, taille: analyse.fichier.size, principal: true, texte: analyse.texte,
+            analyse_ia: analyse.fiche, analyse_ia_le: new Date().toISOString() });
+          location.href = 'fiche.html?id=' + r.data.id;
+        } catch (err) { C.setStatus(st, C.errText(err), 'error'); b.disabled = false; }
+      });
+    }
+
+    // Création manuelle (recruteurs et managers)
     if (acc.profil.recruteur) {
       $('nouveau').classList.remove('cache');
       $('nouveau').addEventListener('click', function () { $('dlg-nouveau').showModal(); });

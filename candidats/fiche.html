@@ -7,7 +7,7 @@
 <title>Candidat — CRM Harington</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Roboto+Slab:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/crm.css?v=4">
+<link rel="stylesheet" href="../assets/css/crm.css?v=5">
 </head>
 <body data-racine="../">
 <div class="app">
@@ -116,7 +116,7 @@
         <button class="bouton secondaire" type="submit">Déposer le CV</button>
         <p class="status" role="status"></p>
       </form>
-      <p class="muted small" style="margin: 0">PDF, Word ou texte, 10 Mo maximum. Bientôt : lecture automatique du CV et conversion au format Harington.</p>
+      <p class="muted small" style="margin: 0">PDF, Word .docx ou texte, 10 Mo maximum. Chaque CV déposé est lu par l'IA, qui propose de compléter la fiche.</p>
     </div>
 
     <!-- Actions -->
@@ -139,9 +139,24 @@
     </div>
   </main>
 </div>
+<dialog id="dlg-analyse" style="max-width: 760px">
+  <div class="carte">
+    <h2>Ce que l'IA a lu dans le CV</h2>
+    <p class="status" id="status-analyse" role="status"></p>
+    <div id="apercu-analyse"></div>
+    <div class="ligne-actions">
+      <button class="bouton cache" type="button" id="completer">Compléter la fiche</button>
+      <button class="bouton secondaire cache" type="button" id="remplacer">Tout remplacer par le CV</button>
+      <button class="bouton secondaire" type="button" id="fermer-analyse">Fermer</button>
+    </div>
+    <p class="muted small" style="margin: 0">« Compléter » remplit les champs vides et ajoute les compétences manquantes. « Tout remplacer » réécrit la fiche, les expériences et les langues d'après le CV.</p>
+  </div>
+</dialog>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="../assets/js/config.js?v=1"></script>
 <script src="../assets/js/crm.js?v=3"></script>
-<script src="../assets/js/candidat-fiche.js?v=1"></script>
+<script src="../assets/js/cv-ia.js?v=1"></script>
+<script src="../assets/js/candidat-fiche.js?v=2"></script>
 </body>
 </html>

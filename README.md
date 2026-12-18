@@ -73,3 +73,13 @@ Modèles dans `supabase/templates/`, à coller dans Supabase › Authentication 
 |---|---|---|
 | Confirm signup | `confirmation.html` | Confirmez votre adresse — CRM Harington |
 | Reset password | `reinitialisation.html` | Réinitialisez votre mot de passe — CRM Harington |
+
+## IA (fonctions Supabase)
+
+| Fonction | Rôle |
+|---|---|
+| `analyser-cv` | Lit un CV (PDF, PDF scanné, Word .docx, texte) déposé dans le bucket `cv`, l'envoie à Claude (`claude-sonnet-5-5`, sortie JSON imposée par schéma) et renvoie la fiche structurée + les doublons possibles (e-mail, téléphone, nom). Réservée aux recruteurs et managers. N'extrait jamais naissance, nationalité, situation familiale, n° de sécurité sociale. |
+| `verifier-cles` | Vérifie que `ANTHROPIC_API_KEY` et `MISTRAL_API_KEY` sont présentes et valides, sans les renvoyer. |
+
+Secrets (Supabase › Edge Functions › Secrets) : `ANTHROPIC_API_KEY`, `MISTRAL_API_KEY`. Jamais dans le code.
+Déploiement : `supabase functions deploy analyser-cv --project-ref flwqbvvzxddyqlnlrvsn`.
