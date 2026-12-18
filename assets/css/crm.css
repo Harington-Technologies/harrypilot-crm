@@ -135,3 +135,4 @@ dialog .carte { border: 0; }
 .ligne-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .case { flex-direction: row; align-items: center; gap: 8px; font-weight: 400; }
 .case input { min-height: 0; width: 18px; height: 18px; }
+.status:empty { display: none; }
