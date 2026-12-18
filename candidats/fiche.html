@@ -37,6 +37,7 @@
       <button role="tab" aria-selected="true" data-onglet="profil">Profil</button>
       <button role="tab" aria-selected="false" data-onglet="experiences">Expériences</button>
       <button role="tab" aria-selected="false" data-onglet="cv">CV</button>
+      <button role="tab" aria-selected="false" data-onglet="positionnements">Positionnements</button>
       <button role="tab" aria-selected="false" data-onglet="actions">Actions</button>
       <button role="tab" aria-selected="false" data-onglet="historique">Historique</button>
     </div>
@@ -119,6 +120,12 @@
       <p class="muted small" style="margin: 0">PDF, Word .docx ou texte, 10 Mo maximum. Chaque CV déposé est lu par l'IA, qui propose de compléter la fiche.</p>
     </div>
 
+    <!-- Positionnements -->
+    <div class="carte cache" id="onglet-positionnements">
+      <h2>Besoins sur lesquels ce candidat est positionné</h2>
+      <div class="tableau" id="liste-positionnements"></div>
+    </div>
+
     <!-- Actions -->
     <div class="carte cache" id="onglet-actions">
       <h2>Actions</h2>
@@ -155,8 +162,8 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="../assets/js/config.js?v=1"></script>
-<script src="../assets/js/crm.js?v=5"></script>
+<script src="../assets/js/crm.js?v=6"></script>
 <script src="../assets/js/cv-ia.js?v=1"></script>
-<script src="../assets/js/candidat-fiche.js?v=2"></script>
+<script src="../assets/js/candidat-fiche.js?v=3"></script>
 </body>
 </html>

@@ -22,7 +22,8 @@
       (meta ? '<p class="muted small" style="margin: 0">' + esc(meta) + '</p>' : '') + '</div>';
   }
 
-  function afficherResultats(res, conseil) {
+  // opts.positionnes : ids déjà positionnés sur le besoin ; si opts est fourni, un bouton « Positionner » s'affiche
+  function afficherResultats(res, conseil, opts) {
     if (!res || !res.length) {
       return '<div class="bandeau">' + esc(conseil || 'Aucun profil pertinent dans la base pour ce besoin.') + '</div>';
     }
@@ -33,7 +34,10 @@
             esc([r.prenom, r.nom].filter(Boolean).join(' ')) + '</strong></a><br><span class="muted">' +
             esc([r.titre, r.ville, r.experience_annees != null ? r.experience_annees + ' ans d\'exp.' : null,
                  r.disponibilite ? C.libelle('disponibilite', r.disponibilite) : null].filter(Boolean).join(' · ')) + '</span></div>' +
-          '<div style="text-align: right; min-width: 150px"><span class="badge verdict-' + esc(r.verdict) + '">' + esc(VERDICT[r.verdict] || r.verdict) + '</span>' +
+          '<div style="text-align: right; min-width: 150px">' + (opts ? ((opts.positionnes || []).indexOf(r.id) >= 0
+            ? '<span class="badge etape-embauche">Positionné</span> '
+            : '<button class="bouton secondaire" type="button" data-positionner="' + r.id + '" data-rang="' + i + '">Positionner</button> ') : '') +
+            '<span class="badge verdict-' + esc(r.verdict) + '">' + esc(VERDICT[r.verdict] || r.verdict) + '</span>' +
             '<div style="font-size: 26px; font-weight: 600">' + r.score + '<span class="muted small">/100</span></div>' +
             '<div class="barre petite" style="margin-left: auto"><span style="width: ' + r.score + '%"></span></div></div>' +
         '</div>' +

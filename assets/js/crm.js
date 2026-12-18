@@ -62,6 +62,7 @@
     ] },
     { section: 'Commerce', items: [
       { nom: 'Besoins', href: 'besoins/index.html', actif: ['besoins/fiche.html'] },
+      { nom: 'Positionnements', href: 'positionnements/index.html' },
       { nom: 'Comptes', href: 'comptes/index.html', actif: ['comptes/fiche.html'] },
       { nom: 'Contacts', href: 'contacts/index.html' }
     ] },

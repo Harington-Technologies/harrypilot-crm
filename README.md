@@ -27,11 +27,12 @@ Projet séparé du portail du siège ([my.harrypilot.fr](https://my.harrypilot.f
 | `candidats/pipeline.html` + `pipeline.js` | Pipeline par étape, glisser-déposer pour changer d'étape |
 | `besoins/index.html` + `besoins.js` | Besoins : liste (ouverts par défaut), création avec pré-remplissage IA depuis l'e-mail du client (société et contact repérés, créés si absents) |
 | `besoins/fiche.html` + `besoin-fiche.js` | Fiche besoin : état et commercial (champs distincts, état historisé), détail, matching IA rattaché au besoin, suivi |
+| `positionnements/` + `positionnements.js` | Positionnements : vue d'ensemble (en cours par défaut), changement d'étape en ligne. Sur la fiche besoin : positionner depuis le matching (score et avis IA conservés) ou par nom ; étape et « suivi par » distincts, historisés ; le besoin passe à « positionné » dès qu'un CV part |
 | `comptes/` + `comptes.js`, `compte-fiche.js` | Comptes : liste (contacts, besoins ouverts), fiche avec contacts, besoins et suivi commercial |
 | `contacts/` + `contacts.js` | Contacts : recherche (nom, société, fonction, e-mail), création et modification (`commerce.js`) |
 | `supabase/migrations/` | Schéma de la base, une migration par fichier (`AAAAMMJJHHMMSS_nom.sql`) |
 
-Rubriques à construire : **Positionnements**, **Ressources**. Elles sont déjà dans le menu (`CRM.MENU`, marquées `avenir`).
+Rubrique à construire : **Ressources** (consultants). Elles sont déjà dans le menu (`CRM.MENU`, marquées `avenir`).
 À venir côté IA : convertisseur de CV (Claude), recherche sémantique (colonne `candidats.embedding`, 1024 dimensions) et matching besoin → profils.
 
 ## Modèle de données

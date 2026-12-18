@@ -4,7 +4,7 @@
   var C = window.CRM, db = C.db, esc = C.esc, COM = window.COM, R = window.RenduMatching;
   var $ = function (id) { return document.getElementById(id); };
   var id = Number(new URLSearchParams(location.search).get('id'));
-  var besoin = null, profils = {}, idCompte = null;
+  var besoin = null, profils = {}, idCompte = null, positions = [], derniersResultats = [], suggestions = {};
   var TEXTES = ['titre', 'type_affaire', 'origine', 'lieu', 'teletravail', 'date_debut', 'date_reponse', 'motif_perte', 'description'];
   var NOMBRES = ['nb_consultants', 'duree_mois', 'tjm_min', 'tjm', 'probabilite', 'marge_estimee'];
   var TYPES = ['rdv_suivi', 'appel', 'email', 'presentation_client', 'note', 'rappel', 'tache'];
@@ -71,8 +71,60 @@
     var d = r.data;
     C.setStatus(st, d.resultats.length + ' profil(s) classé(s) parmi ' + d.examines + ' examinés, en ' + Math.round((Date.now() - debut) / 1000) + ' s.', 'ok');
     $('analyse').innerHTML = R.analyse(d.analyse, d.sens ? 'Recherche par le sens et par mots-clés.' : 'Recherche par mots-clés élargis.');
-    $('resultats').innerHTML = R.resultats(d.resultats, d.conseil);
+    derniersResultats = d.resultats;
+    $('resultats').innerHTML = R.resultats(d.resultats, d.conseil, { positionnes: idsPositionnes() });
     precedents();
+  }
+
+  // ---------- Positionnements ----------
+  function idsPositionnes() { return positions.map(function (p) { return p.candidat_id; }); }
+
+  async function chargerPositions() {
+    var r = await db.from('positionnements').select('*, candidat:candidats(id, prenom, nom, titre, ville, disponibilite, tjm_souhaite_min, tjm_souhaite_max)')
+      .eq('opportunite_id', id).order('cree_le');
+    positions = r.data || [];
+    $('nb-pos').textContent = positions.length ? '(' + positions.length + ')' : '';
+    var resp = Object.keys(profils).map(function (k) { return [k, profils[k]]; });
+    $('liste-pos').innerHTML = positions.length ? '<table><thead><tr><th>Candidat</th><th class="texte">Étape</th><th class="texte">Suivi par</th>' +
+      '<th>TJM proposé</th><th>IA</th><th class="texte">Commentaire</th><th></th></tr></thead><tbody>' +
+      positions.map(function (p) {
+        var c = p.candidat || {}, tjmSouhaite = c.tjm_souhaite_min || c.tjm_souhaite_max ? 'souhaité ' + [c.tjm_souhaite_min, c.tjm_souhaite_max].filter(Boolean).join('–') + ' €' : '';
+        return '<tr data-pos="' + p.id + '"><td class="texte"><a href="../candidats/fiche.html?id=' + c.id + '"><strong>' + esc(C.nomComplet(c)) + '</strong></a><br><span class="muted small">' +
+          esc([c.titre, c.ville, c.disponibilite ? C.libelle('disponibilite', c.disponibilite) : null].filter(Boolean).join(' · ')) + '</span></td>' +
+          '<td class="texte"><select data-champ="etape">' + C.options('etape_positionnement', p.etape) + '</select></td>' +
+          '<td class="texte"><select data-champ="responsable_id"><option value="">—</option>' + resp.map(function (x) {
+            return '<option value="' + x[0] + '"' + (x[0] === p.responsable_id ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</select></td>' +
+          '<td><input data-champ="tjm_propose" type="number" min="0" step="10" value="' + (p.tjm_propose == null ? '' : p.tjm_propose) + '" style="width: 100px"><br><span class="muted small">' + esc(tjmSouhaite) + '</span></td>' +
+          '<td>' + (p.score_ia == null ? '—' : '<span title="' + esc((p.avis_ia && p.avis_ia.phrase) || '') + '">' + p.score_ia + '</span>') + '</td>' +
+          '<td class="texte"><input data-champ="commentaire" value="' + esc(p.commentaire || '') + '" placeholder="Note…"></td>' +
+          '<td><button class="bouton secondaire" type="button" data-retirer-pos="' + p.id + '" aria-label="Retirer ce positionnement">×</button></td></tr>';
+      }).join('') + '</tbody></table>' : '<p class="muted">Aucun candidat positionné. Lancez la recherche de profils ci-dessous ou ajoutez un candidat par son nom.</p>';
+    if (derniersResultats.length) $('resultats').innerHTML = R.resultats(derniersResultats, null, { positionnes: idsPositionnes() });
+  }
+
+  async function positionner(candidatId, infosIA) {
+    var st = $('status-pos');
+    var ligne = { opportunite_id: id, candidat_id: candidatId, origine: infosIA ? 'matching' : 'manuel' };
+    if (infosIA) {
+      ligne.score_ia = infosIA.score;
+      ligne.avis_ia = { verdict: infosIA.verdict, phrase: infosIA.phrase, points_forts: infosIA.points_forts, manques: infosIA.manques, questions_entretien: infosIA.questions_entretien };
+    }
+    var r = await db.from('positionnements').insert(ligne);
+    if (r.error) { C.setStatus(st, /duplicate/.test(r.error.message) ? 'Ce candidat est déjà positionné sur ce besoin.' : C.errText(r.error), 'error'); return; }
+    C.setStatus(st, 'Candidat positionné.', 'ok');
+    await chargerPositions();
+  }
+
+  async function suggerer() {
+    var q = $('pos-recherche').value.trim();
+    if (q.length < 2) return;
+    var r = await db.rpc('rechercher_candidats', { q: q, p_limite: 15 });
+    suggestions = {};
+    $('dl-candidats').innerHTML = (r.data || []).map(function (c) {
+      var lib = C.nomComplet(c) + (c.titre ? ' — ' + c.titre : '') + ' #' + c.id;
+      suggestions[lib] = c.id;
+      return '<option value="' + esc(lib) + '"></option>';
+    }).join('');
   }
 
   async function precedents() {
@@ -117,13 +169,15 @@
     entete(); remplir();
     await contacts(besoin.contact_id);
     precedents(); actions(); historique();
+    await chargerPositions();
 
     // Dernier matching déjà fait, s'il existe
     var dernier = await db.from('matchings').select('analyse_besoin, resultats, le').eq('opportunite_id', id).order('le', { ascending: false }).limit(1);
     if (dernier.data && dernier.data[0]) {
       var m = dernier.data[0];
       $('analyse').innerHTML = R.analyse(m.analyse_besoin, 'Dernière recherche : ' + new Date(m.le).toLocaleString('fr-FR') + '. Relancez pour tenir compte des nouveaux candidats.');
-      $('resultats').innerHTML = R.resultats((m.resultats || {}).resultats, (m.resultats || {}).conseil);
+      derniersResultats = (m.resultats || {}).resultats || [];
+      $('resultats').innerHTML = R.resultats(derniersResultats, (m.resultats || {}).conseil, { positionnes: idsPositionnes() });
     } else if (new URLSearchParams(location.search).get('matcher')) {
       history.replaceState(null, '', location.pathname + '?id=' + id);
       lancerMatching();
@@ -141,12 +195,43 @@
       besoin.proprietaire_id = this.value; C.setStatus(stE, 'Commercial mis à jour.', 'ok');
     });
     $('matcher').addEventListener('click', lancerMatching);
+    $('resultats').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-positionner]'); if (!b) return;
+      b.disabled = true;
+      positionner(Number(b.dataset.positionner), derniersResultats[Number(b.dataset.rang)]);
+    });
+    var minuteurPos = null;
+    $('pos-recherche').addEventListener('input', function () { clearTimeout(minuteurPos); minuteurPos = setTimeout(suggerer, 250); });
+    $('form-pos').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = $('pos-recherche').value.trim(), cid = suggestions[v] || Number((v.match(/#(\d+)$/) || [])[1]);
+      if (!cid) { C.setStatus($('status-pos'), 'Choisissez un candidat dans la liste proposée.', 'error'); return; }
+      $('pos-recherche').value = '';
+      positionner(cid, null);
+    });
+    // Modification en ligne : étape, suivi par, TJM, commentaire
+    $('liste-pos').addEventListener('change', async function (e) {
+      var champ = e.target.dataset.champ, tr = e.target.closest('tr[data-pos]'); if (!champ || !tr) return;
+      var maj = {}, v = e.target.value;
+      maj[champ] = champ === 'tjm_propose' ? (v === '' ? null : Number(v)) : (v || null);
+      var u = await db.from('positionnements').update(maj).eq('id', Number(tr.dataset.pos));
+      C.setStatus($('status-pos'), u.error ? C.errText(u.error) : 'Positionnement mis à jour.', u.error ? 'error' : 'ok');
+      if (!u.error && champ === 'etape') { await recharger(); entete(); historique(); }
+    });
+    $('liste-pos').addEventListener('click', async function (e) {
+      var b = e.target.closest('[data-retirer-pos]'); if (!b) return;
+      if (!confirm('Retirer ce candidat du besoin ?')) return;
+      var d = await db.from('positionnements').delete().eq('id', Number(b.dataset.retirerPos));
+      if (d.error) { C.setStatus($('status-pos'), C.errText(d.error), 'error'); return; }
+      chargerPositions();
+    });
     $('matchings-precedents').addEventListener('click', async function (e) {
       var a = e.target.closest('[data-m]'); if (!a) return;
       e.preventDefault();
       var r = await db.from('matchings').select('analyse_besoin, resultats, le').eq('id', Number(a.dataset.m)).single();
       $('analyse').innerHTML = R.analyse(r.data.analyse_besoin, 'Recherche du ' + new Date(r.data.le).toLocaleString('fr-FR') + '.');
-      $('resultats').innerHTML = R.resultats((r.data.resultats || {}).resultats, (r.data.resultats || {}).conseil);
+      derniersResultats = (r.data.resultats || {}).resultats || [];
+      $('resultats').innerHTML = R.resultats(derniersResultats, (r.data.resultats || {}).conseil, { positionnes: idsPositionnes() });
     });
 
     f.elements.compte.addEventListener('change', function () { contacts(); });

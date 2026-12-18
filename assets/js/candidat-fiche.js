@@ -158,6 +158,19 @@
     }).join('') : '<p class="muted">Aucune action.</p>';
   }
 
+  async function positionnements() {
+    var r = await db.from('positionnements').select('id, etape, score_ia, cree_le, responsable_id, besoin:opportunites(id, reference, titre, etape, compte:comptes(nom))')
+      .eq('candidat_id', id).order('cree_le', { ascending: false });
+    var l = r.data || [];
+    $('liste-positionnements').innerHTML = l.length ? '<table><thead><tr><th>Besoin</th><th class="texte">Client</th><th class="texte">Étape</th><th>IA</th><th class="texte">Suivi par</th><th>Le</th></tr></thead><tbody>' +
+      l.map(function (p) {
+        var b = p.besoin || {};
+        return '<tr><td class="texte"><a href="../besoins/fiche.html?id=' + b.id + '"><strong>' + esc(b.titre || '—') + '</strong></a><br><span class="muted small">' + esc(b.reference || '') + '</span></td>' +
+          '<td class="texte">' + esc((b.compte && b.compte.nom) || '—') + '</td><td class="texte"><span class="badge">' + esc(C.libelle('etape_positionnement', p.etape)) + '</span></td>' +
+          '<td>' + (p.score_ia == null ? '—' : p.score_ia) + '</td><td class="texte">' + esc(profils[p.responsable_id] || '—') + '</td><td>' + C.dateFr(p.cree_le) + '</td></tr>';
+      }).join('') + '</tbody></table>' : '<p class="muted">Aucun positionnement.</p>';
+  }
+
   async function historique() {
     var r = await db.from('candidat_etapes').select('etape, le, par').eq('candidat_id', id).order('le', { ascending: false });
     $('liste-historique').innerHTML = (r.data || []).map(function (x) {
@@ -188,7 +201,7 @@
       'linkedin', 'presentation_client', 'note', 'rappel'].map(function (k) { return '<option value="' + k + '">' + esc(C.LIBELLES.activite[k]) + '</option>'; }).join('');
 
     entete(); remplirProfil();
-    viviers(); langues(); experiences(); cvs(); actions(); historique();
+    viviers(); langues(); experiences(); cvs(); actions(); historique(); positionnements();
 
     var tous = await db.from('viviers').select('id, nom').eq('archive', false).order('nom');
     $('ajout-vivier').insertAdjacentHTML('beforeend', (tous.data || []).map(function (x) { return '<option value="' + x.id + '">' + esc(x.nom) + '</option>'; }).join(''));

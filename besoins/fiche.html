@@ -26,6 +26,19 @@
 
     <div class="carte">
       <div class="ligne-actions" style="justify-content: space-between">
+        <h2>Positionnements <span class="muted" id="nb-pos" style="font-weight: 400"></span></h2>
+        <form id="form-pos" class="ligne-actions" novalidate>
+          <input id="pos-recherche" list="dl-candidats" placeholder="Positionner un candidat : tapez un nom…" autocomplete="off" style="min-width: 280px">
+          <datalist id="dl-candidats"></datalist>
+          <button class="bouton secondaire" type="submit">Positionner</button>
+        </form>
+      </div>
+      <p class="status" id="status-pos" role="status"></p>
+      <div class="tableau" id="liste-pos"></div>
+    </div>
+
+    <div class="carte">
+      <div class="ligne-actions" style="justify-content: space-between">
         <div><h2>Profils pour ce besoin</h2><span class="muted small">L'IA cherche dans toute la base de candidats et explique son classement.</span></div>
         <div class="ligne-actions">
           <select id="dispo"><option value="">Toute disponibilité</option><option value="immediate">Immédiate</option><option value="immediate,moins_1_mois">Sous un mois</option><option value="immediate,moins_1_mois,1_3_mois,3_mois">Sous trois mois</option></select>
@@ -83,9 +96,9 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="../assets/js/config.js?v=1"></script>
-<script src="../assets/js/crm.js?v=5"></script>
+<script src="../assets/js/crm.js?v=6"></script>
 <script src="../assets/js/commerce.js?v=1"></script>
-<script src="../assets/js/rendu-matching.js?v=1"></script>
-<script src="../assets/js/besoin-fiche.js?v=1"></script>
+<script src="../assets/js/rendu-matching.js?v=2"></script>
+<script src="../assets/js/besoin-fiche.js?v=2"></script>
 </body>
 </html>
