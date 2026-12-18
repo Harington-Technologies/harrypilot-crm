@@ -137,3 +137,8 @@ dialog .carte { border: 0; }
 .case input { min-height: 0; width: 18px; height: 18px; }
 .status:empty { display: none; }
 dialog { font-family: inherit; color: var(--texte); }
+.badge.verdict-excellent { background: #E3F1EA; color: var(--vert); }
+.badge.verdict-bon { background: #E6EEF8; color: var(--bleu); }
+.badge.verdict-partiel { background: #FFF4D6; color: #8A6A10; }
+.badge.verdict-faible { background: var(--rose-clair); color: var(--rose-texte); }
+details summary { cursor: pointer; color: var(--bleu); }

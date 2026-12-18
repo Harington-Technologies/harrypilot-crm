@@ -56,6 +56,7 @@
   // « avenir » : rubrique prévue, pas encore développée.
   var MENU = [
     { section: 'Recrutement', items: [
+      { nom: 'Trouver un profil', href: 'matching/index.html' },
       { nom: 'Candidats', href: 'candidats/index.html', actif: ['candidats/fiche.html'] },
       { nom: 'Pipeline', href: 'candidats/pipeline.html' }
     ] },

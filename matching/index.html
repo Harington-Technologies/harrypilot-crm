@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Trouver le bon profil — CRM Harington</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Roboto+Slab:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/crm.css?v=6">
+</head>
+<body data-racine="../">
+<div class="app">
+  <nav class="nav" id="nav" aria-label="CRM"></nav>
+  <main>
+    <div class="entete">
+      <div><span class="muted small">Matching IA</span><h1>Trouver le bon profil</h1></div>
+    </div>
+
+    <form class="carte" id="form-besoin" novalidate>
+      <label>Le besoin, tel que vous l'avez reçu
+        <textarea name="besoin" rows="7" placeholder="Collez l'e-mail du client, la fiche de poste ou l'appel d'offres. Ex. « Pour un client bancaire à Tunis : testeur automaticien confirmé, Selenium, Cucumber, Java, Jenkins, démarrage ASAP, anglais apprécié, TJM 300 € max. »"></textarea></label>
+      <div class="ligne-actions">
+        <label>Disponibilité acceptée<select name="dispo">
+          <option value="">Toutes</option>
+          <option value="immediate">Immédiate seulement</option>
+          <option value="immediate,moins_1_mois">Sous un mois</option>
+          <option value="immediate,moins_1_mois,1_3_mois,3_mois">Sous trois mois</option>
+        </select></label>
+        <label>Profils à classer<select name="nombre"><option>5</option><option selected>10</option><option>15</option></select></label>
+        <button class="bouton" type="submit" style="align-self: flex-end">Trouver les meilleurs profils</button>
+      </div>
+      <p class="status" role="status"></p>
+    </form>
+
+    <div id="analyse"></div>
+    <div id="resultats" class="liste-items"></div>
+
+    <div class="carte">
+      <h2>Recherches récentes</h2>
+      <div id="historique" class="liste-items"><p class="muted">Chargement…</p></div>
+    </div>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="../assets/js/config.js?v=1"></script>
+<script src="../assets/js/crm.js?v=4"></script>
+<script src="../assets/js/matching.js?v=1"></script>
+</body>
+</html>
