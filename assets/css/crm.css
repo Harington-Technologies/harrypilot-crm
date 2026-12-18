@@ -142,3 +142,6 @@ dialog { font-family: inherit; color: var(--texte); }
 .badge.verdict-partiel { background: #FFF4D6; color: #8A6A10; }
 .badge.verdict-faible { background: var(--rose-clair); color: var(--rose-texte); }
 details summary { cursor: pointer; color: var(--bleu); }
+.badge.statut-client { background: #E3F1EA; color: var(--vert); }
+.badge.statut-lien_moyen, .badge.statut-partenaire { background: #E6EEF8; color: var(--bleu); }
+.badge.statut-archive, .badge.statut-fournisseur { background: var(--trait); color: var(--texte-2); }

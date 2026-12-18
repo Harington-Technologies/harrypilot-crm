@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Contacts — CRM Harington</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Roboto+Slab:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/crm.css?v=7">
+</head>
+<body data-racine="../">
+<div class="app">
+  <nav class="nav" id="nav" aria-label="CRM"></nav>
+  <main>
+    <div class="entete">
+      <div><span class="muted small">Commerce</span><h1>Contacts <span class="muted" id="total" style="font-weight: 400"></span></h1></div>
+      <div class="actions"><button class="bouton" type="button" id="nouveau">+ Nouveau contact</button></div>
+    </div>
+    <div class="carte">
+      <div class="filtres">
+        <label class="recherche">Recherche<input type="search" id="q" placeholder="Nom, société, fonction, e-mail…" autocomplete="off"></label>
+        <label>Statut<select id="f-statut"></select></label>
+      </div>
+    </div>
+    <div class="carte">
+      <div class="tableau" id="liste"><p class="muted">Chargement…</p></div>
+      <div class="pagination"><span class="muted small" id="page-info"></span>
+        <button class="bouton secondaire" type="button" id="prec" disabled>Précédent</button>
+        <button class="bouton secondaire" type="button" id="suiv" disabled>Suivant</button></div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="../assets/js/config.js?v=1"></script>
+<script src="../assets/js/crm.js?v=5"></script>
+<script src="../assets/js/commerce.js?v=1"></script>
+<script src="../assets/js/contacts.js?v=1"></script>
+</body>
+</html>

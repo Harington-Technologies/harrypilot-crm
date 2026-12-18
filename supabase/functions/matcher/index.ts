@@ -31,10 +31,19 @@ const SCHEMA_BESOIN = {
     secteur: { type: 'string' },
     demarrage: { type: 'string', description: 'immediat, date ou vide' },
     tjm_max: { type: 'integer', description: '0 si non précisé' },
+    tjm_min: { type: 'integer', description: '0 si non précisé' },
+    date_debut: { type: 'string', description: 'AAAA-MM-JJ si une date est donnée, sinon vide' },
+    duree_mois: { type: 'integer', description: 'Durée de la mission en mois, 0 si non précisé' },
+    type_affaire: { type: 'string', enum: ['regie', 'forfait', 'centre_services', 'recrutement', 'autre', ''] },
+    entreprise: { type: 'string', description: 'Société cliente finale si elle est nommée, sinon vide' },
+    contact_nom: { type: 'string', description: "Prénom et nom de l'interlocuteur client s'il apparaît, sinon vide" },
+    contact_email: { type: 'string' },
+    contact_telephone: { type: 'string' },
     points_ambigus: { ...chaines, description: 'Questions à poser au client pour préciser le besoin' },
   },
   required: ['titre', 'synthese', 'competences_indispensables', 'competences_souhaitees', 'termes_recherche', 'experience_min',
-    'lieu', 'teletravail', 'langues', 'secteur', 'demarrage', 'tjm_max', 'points_ambigus'],
+    'lieu', 'teletravail', 'langues', 'secteur', 'demarrage', 'tjm_max', 'tjm_min', 'date_debut', 'duree_mois', 'type_affaire',
+    'entreprise', 'contact_nom', 'contact_email', 'contact_telephone', 'points_ambigus'],
   additionalProperties: false,
 };
 
@@ -108,7 +117,8 @@ Deno.serve(async (req) => {
     const { data: actif } = await db.rpc('est_actif');
     if (!actif) return json({ erreur: 'Compte non autorisé.' }, 403);
 
-    const { besoin, disponibilites, nombre } = await req.json();
+    // analyse_seule : on structure le besoin sans chercher de profils (pré-remplissage d'un formulaire)
+    const { besoin, disponibilites, nombre, opportunite_id, analyse_seule } = await req.json();
     if (!besoin || String(besoin).trim().length < 10) return json({ erreur: 'Décrivez le besoin (10 caractères minimum).' }, 400);
     const texteBesoin = String(besoin).slice(0, 20000);
 
@@ -117,6 +127,8 @@ Deno.serve(async (req) => {
       "Tu es l'assistant d'avant-vente d'Harington, ESN. Tu structures un besoin client (e-mail, fiche de poste, appel d'offres) pour chercher des consultants. N'invente rien ; laisse vide ce qui n'est pas dit. Pour termes_recherche, élargis intelligemment : synonymes français et anglais, technologies voisines, intitulés équivalents.",
       `<besoin>\n${texteBesoin}\n</besoin>`, SCHEMA_BESOIN, 3000);
     const analyse = b.donnees;
+    if (analyse_seule) return json({ analyse, usage: { besoin: b.usage } });
+    if (opportunite_id) await db.from('opportunites').update({ analyse_ia: analyse }).eq('id', opportunite_id);
 
     // 2. Candidats proches : sens (Mistral) + mots-clés
     let vecteur: number[] | null = null;
@@ -138,7 +150,7 @@ Deno.serve(async (req) => {
     });
     if (proches.error) return json({ erreur: proches.error.message }, 500);
     const ids = (proches.data ?? []).map((x: { id: number }) => x.id);
-    if (!ids.length) return json({ analyse, resultats: [], conseil: 'Aucun profil proche dans la base. Élargissez les critères ou lancez un sourcing.' });
+    if (!ids.length) return json({ analyse, resultats: [], examines: 0, sens: !!vecteur, conseil: 'Aucun profil proche dans la base. Élargissez les critères ou lancez un sourcing.' });
 
     const [{ data: cands }, { data: exps }, { data: langues }] = await Promise.all([
       db.from('candidats').select('id, prenom, nom, titre, ville, pays, experience_annees, disponibilite, etape, competences, outils, domaines_expertise, resume, tjm_souhaite_min, tjm_souhaite_max, derniere_interaction_le').in('id', ids),
@@ -164,7 +176,8 @@ Deno.serve(async (req) => {
                experience_annees: k.experience_annees, etape: k.etape, derniere_interaction_le: k.derniere_interaction_le };
     });
 
-    const enr = await db.from('matchings').insert({ besoin: texteBesoin, analyse_besoin: analyse, resultats: { resultats, conseil: c.donnees.conseil } }).select('id').single();
+    const enr = await db.from('matchings').insert({ besoin: texteBesoin, analyse_besoin: analyse, opportunite_id: opportunite_id ?? null,
+      resultats: { resultats, conseil: c.donnees.conseil } }).select('id').single();
     return json({ id: enr.data?.id ?? null, analyse, resultats, conseil: c.donnees.conseil, examines: ids.length, sens: !!vecteur,
                   usage: { besoin: b.usage, classement: c.usage } });
   } catch (e) {

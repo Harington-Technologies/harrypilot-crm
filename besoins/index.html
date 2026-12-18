@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Besoins — CRM Harington</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Roboto+Slab:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/crm.css?v=7">
+</head>
+<body data-racine="../">
+<div class="app">
+  <nav class="nav" id="nav" aria-label="CRM"></nav>
+  <main>
+    <div class="entete">
+      <div><span class="muted small">Commerce</span><h1>Besoins <span class="muted" id="total" style="font-weight: 400"></span></h1></div>
+      <div class="actions"><button class="bouton" type="button" id="nouveau">+ Nouveau besoin</button></div>
+    </div>
+    <div class="carte">
+      <div class="filtres">
+        <label class="recherche">Recherche<input type="search" id="q" placeholder="Titre, référence, société, compétence…" autocomplete="off"></label>
+        <label>État<select id="f-etat"></select></label>
+        <label>Commercial<select id="f-proprietaire"><option value="">Tous</option></select></label>
+      </div>
+    </div>
+    <div class="carte"><div class="tableau" id="liste"><p class="muted">Chargement…</p></div></div>
+  </main>
+</div>
+<dialog id="dlg-besoin" style="max-width: 860px">
+  <form class="carte" id="form-besoin" method="dialog" novalidate>
+    <h2>Nouveau besoin</h2>
+    <details id="bloc-ia" open>
+      <summary><strong>Coller l'e-mail ou la fiche du client (l'IA remplit le formulaire)</strong></summary>
+      <div class="liste-items" style="margin-top: 10px">
+        <textarea name="texte" rows="6" placeholder="Collez ici l'e-mail du client, la fiche de poste ou l'appel d'offres…"></textarea>
+        <div class="ligne-actions"><button class="bouton secondaire" type="button" id="preremplir">Remplir avec l'IA</button><p class="status" id="status-ia" role="status"></p></div>
+      </div>
+    </details>
+    <div class="champs" style="grid-template-columns: repeat(3, minmax(0, 1fr))">
+      <label style="grid-column: span 2">Société cliente<input name="compte" list="dl-comptes" autocomplete="off" required><datalist id="dl-comptes"></datalist></label>
+      <label>Contact client<select name="contact_id"><option value="">—</option></select></label>
+      <label style="grid-column: 1 / -1">Intitulé du besoin<input name="titre" required maxlength="300" placeholder="ex. Testeur automaticien Selenium / Java"></label>
+      <label>Type<select name="type_affaire"></select></label>
+      <label>État<select name="etape"></select></label>
+      <label>Origine<select name="origine"></select></label>
+      <label>Lieu<input name="lieu"></label>
+      <label>Télétravail<input name="teletravail" placeholder="ex. 2 jours / semaine"></label>
+      <label>Nombre de consultants<input name="nb_consultants" type="number" min="1" value="1"></label>
+      <label>Démarrage le<input name="date_debut" type="date"></label>
+      <label class="case" style="align-self: end"><input type="checkbox" name="demarrage_asap"> Démarrage ASAP</label>
+      <label>Durée (mois)<input name="duree_mois" type="number" min="0" max="120"></label>
+      <label>TJM min (€)<input name="tjm_min" type="number" min="0" step="10"></label>
+      <label>TJM max (€)<input name="tjm" type="number" min="0" step="10"></label>
+      <label>Réponse attendue le<input name="date_reponse" type="date"></label>
+      <label style="grid-column: 1 / -1">Compétences (séparées par des virgules)<input name="competences"></label>
+      <label style="grid-column: 1 / -1">Description du besoin<textarea name="description" rows="5"></textarea></label>
+    </div>
+    <p class="muted small" id="info-contact" style="margin: 0"></p>
+    <div class="ligne-actions"><button class="bouton" type="submit">Créer le besoin</button><button class="bouton secondaire" type="button" id="annuler">Annuler</button></div>
+    <p class="status" role="status"></p>
+  </form>
+</dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="../assets/js/config.js?v=1"></script>
+<script src="../assets/js/crm.js?v=5"></script>
+<script src="../assets/js/commerce.js?v=1"></script>
+<script src="../assets/js/besoins.js?v=1"></script>
+</body>
+</html>

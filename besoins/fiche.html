@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Besoin — CRM Harington</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Roboto+Slab:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/crm.css?v=7">
+</head>
+<body data-racine="../">
+<div class="app">
+  <nav class="nav" id="nav" aria-label="CRM"></nav>
+  <main>
+    <div class="entete">
+      <div><a class="small" href="index.html">← Besoins</a>
+        <h1 id="titre">…</h1>
+        <span class="muted" id="sous-titre"></span></div>
+      <div class="actions">
+        <label>État<select id="etape"></select></label>
+        <label>Commercial<select id="proprietaire"></select></label>
+      </div>
+    </div>
+    <p class="status" id="status-entete" role="status"></p>
+
+    <div class="carte">
+      <div class="ligne-actions" style="justify-content: space-between">
+        <div><h2>Profils pour ce besoin</h2><span class="muted small">L'IA cherche dans toute la base de candidats et explique son classement.</span></div>
+        <div class="ligne-actions">
+          <select id="dispo"><option value="">Toute disponibilité</option><option value="immediate">Immédiate</option><option value="immediate,moins_1_mois">Sous un mois</option><option value="immediate,moins_1_mois,1_3_mois,3_mois">Sous trois mois</option></select>
+          <button class="bouton" type="button" id="matcher">Trouver les meilleurs profils</button>
+        </div>
+      </div>
+      <p class="status" id="status-matching" role="status"></p>
+      <div id="analyse"></div>
+      <div id="resultats" class="liste-items"></div>
+      <div id="matchings-precedents" class="small"></div>
+    </div>
+
+    <form class="carte" id="form-besoin" novalidate>
+      <h2>Détail du besoin</h2>
+      <div class="champs">
+        <label style="grid-column: 1 / -1">Intitulé<input name="titre" required></label>
+        <label>Société<input name="compte" list="dl-comptes" autocomplete="off" required><datalist id="dl-comptes"></datalist></label>
+        <label>Contact client<select name="contact_id"><option value="">—</option></select></label>
+        <label>Type<select name="type_affaire"></select></label>
+        <label>Origine<select name="origine"></select></label>
+        <label>Lieu<input name="lieu"></label>
+        <label>Télétravail<input name="teletravail"></label>
+        <label>Nombre de consultants<input name="nb_consultants" type="number" min="0"></label>
+        <label>Démarrage le<input name="date_debut" type="date"></label>
+        <label class="case" style="align-self: end"><input type="checkbox" name="demarrage_asap"> Démarrage ASAP</label>
+        <label>Durée (mois)<input name="duree_mois" type="number" min="0" max="120"></label>
+        <label>TJM min (€)<input name="tjm_min" type="number" min="0" step="10"></label>
+        <label>TJM max (€)<input name="tjm" type="number" min="0" step="10"></label>
+        <label>Réponse attendue le<input name="date_reponse" type="date"></label>
+        <label>Probabilité (%)<input name="probabilite" type="number" min="0" max="100"></label>
+        <label>Marge estimée (€)<input name="marge_estimee" type="number" min="0" step="100"></label>
+        <label>Motif de perte<input name="motif_perte"></label>
+        <label style="grid-column: 1 / -1">Compétences<input name="competences"></label>
+        <label style="grid-column: 1 / -1">Description<textarea name="description" rows="8"></textarea></label>
+      </div>
+      <div class="ligne-actions"><button class="bouton" type="submit">Enregistrer</button><p class="status" role="status"></p></div>
+    </form>
+
+    <div class="colonnes">
+      <div class="carte">
+        <h2>Suivi</h2>
+        <form id="form-action" class="champs" novalidate style="grid-template-columns: 1fr 1fr">
+          <label>Type<select name="type"></select></label>
+          <label>Date<input name="date_activite" type="datetime-local"></label>
+          <label style="grid-column: 1 / -1">Sujet<input name="sujet" required></label>
+          <label style="grid-column: 1 / -1">Compte rendu<textarea name="compte_rendu" rows="3"></textarea></label>
+          <div class="ligne-actions" style="grid-column: 1 / -1"><button class="bouton secondaire" type="submit">Ajouter</button><p class="status" role="status"></p></div>
+        </form>
+        <div class="liste-items" id="liste-actions"></div>
+      </div>
+      <div class="carte"><h2>Historique des états</h2><div class="liste-items" id="historique"></div></div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="../assets/js/config.js?v=1"></script>
+<script src="../assets/js/crm.js?v=5"></script>
+<script src="../assets/js/commerce.js?v=1"></script>
+<script src="../assets/js/rendu-matching.js?v=1"></script>
+<script src="../assets/js/besoin-fiche.js?v=1"></script>
+</body>
+</html>

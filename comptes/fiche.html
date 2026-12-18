@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Compte — CRM Harington</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Roboto+Slab:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/crm.css?v=7">
+</head>
+<body data-racine="../">
+<div class="app">
+  <nav class="nav" id="nav" aria-label="CRM"></nav>
+  <main>
+    <div class="entete">
+      <div><a class="small" href="index.html">← Comptes</a><h1 id="nom">…</h1><span class="muted" id="sous-titre"></span></div>
+      <div class="actions"><a class="bouton" id="nouveau-besoin" href="#">+ Nouveau besoin</a></div>
+    </div>
+
+    <div class="colonnes">
+      <div class="carte">
+        <div class="ligne-actions" style="justify-content: space-between"><h2>Contacts</h2><button class="bouton secondaire" type="button" id="nouveau-contact">+ Contact</button></div>
+        <div class="tableau" id="liste-contacts"></div>
+      </div>
+      <div class="carte">
+        <h2>Besoins</h2>
+        <div class="tableau" id="liste-besoins"></div>
+      </div>
+    </div>
+
+    <form class="carte" id="form-compte" novalidate>
+      <h2>Informations</h2>
+      <div class="champs">
+        <label>Nom<input name="nom" required></label>
+        <label>Statut<select name="statut"></select></label>
+        <label>Commercial responsable<select name="proprietaire_id"><option value="">—</option></select></label>
+        <label>Groupe<input name="groupe"></label>
+        <label>Secteur<input name="secteur"></label>
+        <label>SIREN<input name="siren" inputmode="numeric" maxlength="9"></label>
+        <label>Site web<input name="site_web" type="url"></label>
+        <label>Téléphone<input name="telephone"></label>
+        <label>Adresse<input name="adresse"></label>
+        <label>Code postal<input name="code_postal"></label>
+        <label>Ville<input name="ville"></label>
+        <label>Pays<input name="pays"></label>
+        <label>Agence Harington<input name="agence"></label>
+        <label style="grid-column: 1 / -1">Notes<textarea name="notes" rows="3"></textarea></label>
+      </div>
+      <div class="ligne-actions"><button class="bouton" type="submit">Enregistrer</button><p class="status" role="status"></p></div>
+    </form>
+
+    <div class="carte">
+      <h2>Suivi commercial</h2>
+      <form id="form-action" class="champs" novalidate>
+        <label>Type<select name="type"></select></label>
+        <label>Date<input name="date_activite" type="datetime-local"></label>
+        <label>Contact<select name="contact_id"><option value="">—</option></select></label>
+        <label style="grid-column: 1 / -1">Sujet<input name="sujet" required></label>
+        <label style="grid-column: 1 / -1">Compte rendu<textarea name="compte_rendu" rows="3"></textarea></label>
+        <div class="ligne-actions" style="grid-column: 1 / -1"><button class="bouton secondaire" type="submit">Ajouter</button><p class="status" role="status"></p></div>
+      </form>
+      <div class="liste-items" id="liste-actions"></div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="../assets/js/config.js?v=1"></script>
+<script src="../assets/js/crm.js?v=5"></script>
+<script src="../assets/js/commerce.js?v=1"></script>
+<script src="../assets/js/compte-fiche.js?v=1"></script>
+</body>
+</html>

@@ -61,10 +61,9 @@
       { nom: 'Pipeline', href: 'candidats/pipeline.html' }
     ] },
     { section: 'Commerce', items: [
-      { nom: 'Comptes', href: 'comptes/index.html' },
-      { nom: 'Contacts', href: 'contacts/index.html', avenir: true },
-      { nom: 'Besoins', href: 'besoins/index.html', avenir: true },
-      { nom: 'Activités', href: 'activites/index.html', avenir: true }
+      { nom: 'Besoins', href: 'besoins/index.html', actif: ['besoins/fiche.html'] },
+      { nom: 'Comptes', href: 'comptes/index.html', actif: ['comptes/fiche.html'] },
+      { nom: 'Contacts', href: 'contacts/index.html' }
     ] },
     { section: 'Ressources', items: [
       { nom: 'Consultants', href: 'ressources/index.html', avenir: true }
