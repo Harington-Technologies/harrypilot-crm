@@ -27,7 +27,7 @@
              negociation: 'Négociation', gagnee: 'Gagnée', perdue: 'Perdue' },
     activite: { rdv_decouverte: 'RDV découverte', rdv_suivi: 'RDV de suivi', rdv_autre: 'RDV autre', appel: 'Appel',
                 email: 'E-mail', note: 'Note', tache: 'Tâche' },
-    role: { commercial: 'Commercial', directeur: 'Directeur commercial', admin: 'Administrateur' }
+    role: { commercial: 'Commercial', recruteur: 'Chargé de recrutement', directeur: 'Directeur commercial', admin: 'Administrateur' }
   };
 
   // ---------- Messages ----------

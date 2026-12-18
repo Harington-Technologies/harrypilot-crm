@@ -1,0 +1,5 @@
+-- Viviers repris des « états » candidat de Boond (hors « Converti en ressource » et « Ne plus contacter »,
+-- qui deviennent ressource_boond_id et ne_plus_contacter).
+insert into viviers (nom, boond_etat_id) values
+('Candidats PFE IA TN',34),('Candidatures spontanée site',11),('Cooptations Talenteo',33),('Next Session Casa',1),('Pipe Côte d''Ivoire',24),('Pipe Fullstack .NET/Angular Sodexo/UP',12),('Pipe IA',22),('Pipe Marseille',31),('Pipe Microstrat CDS CASA',21),('Pipe Portugal',35),('Pipe profils secteur bancaire',25),('Pipe recrutement',0),('Pipe session Casa 09/10',28),('Pipe session Tunis octobre 2024',29),('Pipe stagiaires Casa',30),('Pipe sur profil',23),('Pipe Sénégal',9),('Pipe Talenteo',32),('Pipe Tunis',10),('Pipe Walid SG',27),('Session 15 février 2024',26),('Session Anis 18/03/23',17),('Session Casa 10/12/2022',6),('Session casa mai 2023',18),('Session Krakow 12/04',19),('Session Tunis dec/2023',4),('Stagiaires CDS Tunis',16),('Testeurs KERING TN',8),('Top profils',20),('Vivier Candidats France',7),('Vivier Lyon / RA',15),('Vivier Maroc',14),('Vivier Tunis',13),('Vivier++',2)
+on conflict do nothing;
