@@ -89,16 +89,41 @@
         </form>
         <div class="liste-items" id="liste-actions"></div>
       </div>
-      <div class="carte"><h2>Historique des états</h2><div class="liste-items" id="historique"></div></div>
+      <div class="liste-items">
+        <div class="carte"><h2>E-mails envoyés</h2><div class="liste-items" id="liste-emails"></div></div>
+        <div class="carte"><h2>Historique des états</h2><div class="liste-items" id="historique"></div></div>
+      </div>
     </div>
   </main>
 </div>
 
+<dialog id="dlg-email" style="max-width: 820px">
+  <form class="carte" method="dialog" novalidate>
+    <h2 data-titre>Présenter au client</h2>
+    <div class="bandeau cache" id="email-microsoft">Pour envoyer depuis votre Outlook, connectez-vous avec Microsoft (une fois par session).
+      <button class="bouton secondaire" type="button" id="btn-microsoft" style="margin-top: 8px">Se connecter avec Microsoft</button></div>
+    <div class="champs" style="grid-template-columns: 1fr 1fr">
+      <label>À<input name="a" placeholder="client@societe.fr, …"></label>
+      <label>Cc<input name="cc" placeholder="facultatif"></label>
+      <label style="grid-column: 1 / -1">Objet<input name="objet"></label>
+      <label style="grid-column: 1 / -1">Message<textarea name="corps" rows="14"></textarea></label>
+      <label>CV joint<select name="cv"></select></label>
+      <div class="ligne-actions" style="align-self: end">
+        <label class="case"><input type="checkbox" name="anonyme"> Version anonymisée</label>
+        <button class="bouton secondaire" type="button" id="re-rediger">Réécrire avec l'IA</button>
+      </div>
+      <label style="grid-column: 1 / -1">Consigne pour l'IA (facultatif)<input name="consigne" placeholder="ex. insister sur l'expérience bancaire, plus court…"></label>
+    </div>
+    <div class="ligne-actions"><button class="bouton" type="submit">Envoyer depuis Outlook</button><button class="bouton secondaire" type="button" data-fermer>Annuler</button></div>
+    <p class="status" role="status"></p>
+  </form>
+</dialog>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="../assets/js/config.js?v=1"></script>
-<script src="../assets/js/crm.js?v=7"></script>
+<script src="../assets/js/crm.js?v=8"></script>
 <script src="../assets/js/commerce.js?v=1"></script>
 <script src="../assets/js/rendu-matching.js?v=2"></script>
-<script src="../assets/js/besoin-fiche.js?v=2"></script>
+<script src="../assets/js/besoin-fiche.js?v=3"></script>
 </body>
 </html>

@@ -98,10 +98,95 @@
           '<td>' + (p.score_ia == null ? '—' : '<span title="' + esc((p.avis_ia && p.avis_ia.phrase) || '') + '">' + p.score_ia + '</span>') + '</td>' +
           '<td class="texte"><input data-champ="commentaire" value="' + esc(p.commentaire || '') + '" placeholder="Note…"></td>' +
           '<td><div class="ligne-actions" style="justify-content: flex-end; flex-wrap: nowrap">' +
-          (p.etape === 'gagne' ? '<button class="bouton" type="button" data-mission-pos="' + p.id + '">Créer la mission</button>' : '') +
+          (p.etape === 'gagne' ? '<button class="bouton" type="button" data-mission-pos="' + p.id + '">Créer la mission</button>'
+            : ['piste', 'cv_envoye', 'presente_client', 'entretien_client'].indexOf(p.etape) >= 0 ? '<button class="bouton secondaire" type="button" data-email-pos="' + p.id + '">Présenter</button>' : '') +
           '<button class="bouton secondaire" type="button" data-retirer-pos="' + p.id + '" aria-label="Retirer ce positionnement">×</button></div></td></tr>';
       }).join('') + '</tbody></table>' : '<p class="muted">Aucun candidat positionné. Lancez la recherche de profils ci-dessous ou ajoutez un candidat par son nom.</p>';
     if (derniersResultats.length) $('resultats').innerHTML = R.resultats(derniersResultats, null, { positionnes: idsPositionnes() });
+  }
+
+  // ---------- Présentation au client : e-mail rédigé par l'IA, envoyé par Outlook ----------
+  var posEmail = null, moi = null;
+  function texteVersHtml(t) {
+    return t.split(/\n{2,}/).map(function (bloc) {
+      var lignes = bloc.split('\n');
+      if (lignes.every(function (l) { return /^\s*[-•]\s+/.test(l); })) return '<ul>' + lignes.map(function (l) { return '<li>' + esc(l.replace(/^\s*[-•]\s+/, '')) + '</li>'; }).join('') + '</ul>';
+      return '<p>' + lignes.map(esc).join('<br>') + '</p>';
+    }).join('');
+  }
+  function signature() {
+    return '\n\n' + [moi ? C.nomComplet(moi) : '', 'Harington'].filter(Boolean).join('\n');
+  }
+  async function rediger() {
+    var f = $('dlg-email').querySelector('form'), st = f.querySelector('.status');
+    C.setStatus(st, "L'IA rédige l'e-mail… (5 à 15 secondes)");
+    $('re-rediger').disabled = true;
+    var r = await db.functions.invoke('rediger-email', { body: { positionnement_id: posEmail.id, anonyme: f.elements.anonyme.checked, consigne: f.elements.consigne.value.trim() || null } });
+    $('re-rediger').disabled = false;
+    if (r.error) {
+      var msg = r.error.message;
+      try { var corps = await r.error.context.json(); if (corps && corps.erreur) msg = corps.erreur; } catch (x) { /* illisible */ }
+      C.setStatus(st, msg, 'error'); return;
+    }
+    f.elements.objet.value = r.data.objet;
+    f.elements.corps.value = r.data.corps + signature();
+    C.setStatus(st, 'Relisez et modifiez si besoin avant l\'envoi.', 'ok');
+  }
+  async function ouvrirEmail(p) {
+    posEmail = p;
+    var dlg = $('dlg-email'), f = dlg.querySelector('form');
+    f.reset(); C.setStatus(f.querySelector('.status'), '');
+    dlg.querySelector('[data-titre]').textContent = 'Présenter ' + C.nomComplet(p.candidat) + ' à ' + ((besoin.compte && besoin.compte.nom) || 'au client');
+    f.elements.a.value = (besoin.contact && besoin.contact.email) || '';
+    $('email-microsoft').classList.toggle('cache', !!(await C.jetonGraph()));
+    var cv = await db.from('candidat_cv').select('id, chemin, nom_fichier, type_mime, principal').eq('candidat_id', p.candidat_id).order('principal', { ascending: false });
+    f.elements.cv.innerHTML = '<option value="">Aucun</option>' + (cv.data || []).map(function (x, i) {
+      return '<option value="' + esc(x.chemin) + '" data-nom="' + esc(x.nom_fichier || 'CV.pdf') + '" data-type="' + esc(x.type_mime || '') + '"' + (i === 0 ? ' selected' : '') + '>' + esc(x.nom_fichier || x.chemin) + '</option>';
+    }).join('');
+    dlg.showModal();
+    rediger();
+  }
+  async function envoyerEmail(e) {
+    e.preventDefault();
+    var f = $('dlg-email').querySelector('form'), st = f.querySelector('.status'), b = f.querySelector('[type=submit]');
+    var a = C.tableau(f.elements.a.value), cc = C.tableau(f.elements.cc.value);
+    var ok = function (x) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x); };
+    if (!a.length || !a.every(ok) || !cc.every(ok)) { C.setStatus(st, 'Vérifiez les adresses e-mail.', 'error'); return; }
+    if (!f.elements.objet.value.trim() || !f.elements.corps.value.trim()) { C.setStatus(st, 'Objet et message obligatoires.', 'error'); return; }
+    b.disabled = true;
+    try {
+      var pieces = [], opt = f.elements.cv.selectedOptions[0];
+      if (f.elements.cv.value) {
+        C.setStatus(st, 'Préparation du CV…');
+        var dl = await db.storage.from('cv').download(f.elements.cv.value);
+        if (dl.error) throw dl.error;
+        if (dl.data.size > 3 * 1024 * 1024) throw new Error('CV trop lourd pour l\'envoi (3 Mo maximum).');
+        pieces.push({ nom: opt.dataset.nom, type: opt.dataset.type || dl.data.type, contenu: await dl.data.arrayBuffer() });
+      }
+      C.setStatus(st, 'Envoi par Outlook…');
+      var env = await C.envoyerOutlook({ a: a, cc: cc, objet: f.elements.objet.value.trim(), html: texteVersHtml(f.elements.corps.value.trim()), pieces: pieces });
+      // Copie archivée dans le CRM + étape « CV envoyé »
+      await db.from('emails_envoyes').insert({ positionnement_id: posEmail.id, opportunite_id: id, candidat_id: posEmail.candidat_id,
+        contact_id: besoin.contact_id, compte_id: besoin.compte_id, expediteur: env.expediteur || (moi && moi.email) || '?',
+        destinataires: a, copies: cc, objet: f.elements.objet.value.trim(), corps: f.elements.corps.value.trim(),
+        pieces_jointes: pieces.map(function (p) { return p.nom; }) });
+      if (posEmail.etape === 'piste') await db.from('positionnements').update({ etape: 'cv_envoye' }).eq('id', posEmail.id);
+      $('dlg-email').close();
+      C.setStatus($('status-pos'), 'E-mail envoyé depuis votre Outlook et archivé.', 'ok');
+      await recharger(); entete(); chargerPositions(); chargerEmails(); actions(); historique();
+    } catch (err) {
+      if (err.code === 'microsoft') { $('email-microsoft').classList.remove('cache'); C.setStatus(st, 'Votre connexion Microsoft a expiré ou n\'est pas active : reconnectez-vous avec Microsoft, puis renvoyez.', 'error'); }
+      else C.setStatus(st, C.errText(err), 'error');
+    }
+    b.disabled = false;
+  }
+  async function chargerEmails() {
+    var r = await db.from('emails_envoyes').select('id, objet, corps, destinataires, pieces_jointes, envoye_le, expediteur, candidat:candidats(prenom, nom)').eq('opportunite_id', id).order('envoye_le', { ascending: false });
+    var l = r.data || [];
+    $('liste-emails').innerHTML = l.length ? l.map(function (m) {
+      return '<details class="item"><summary><strong>' + esc(m.objet) + '</strong> <span class="meta">' + new Date(m.envoye_le).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }) +
+        ' · à ' + esc(m.destinataires.join(', ')) + '</span></summary><p class="small muted">De ' + esc(m.expediteur) + (m.pieces_jointes.length ? ' · pièce jointe : ' + esc(m.pieces_jointes.join(', ')) : '') + '</p><p>' + esc(m.corps) + '</p></details>';
+    }).join('') : '<p class="muted">Aucun e-mail envoyé depuis le CRM.</p>';
   }
 
   // Positionnement gagné : le candidat devient consultant (si besoin) et la mission est créée
@@ -194,8 +279,15 @@
     idCompte = await COM.champCompte(f.elements.compte, $('dl-comptes'));
     entete(); remplir();
     await contacts(besoin.contact_id);
-    precedents(); actions(); historique();
+    precedents(); actions(); historique(); chargerEmails();
     await chargerPositions();
+    var monId = (await db.auth.getUser()).data.user.id;
+    moi = (await db.from('profils').select('prenom, nom, email').eq('id', monId).single()).data;
+    var dlgE = $('dlg-email');
+    dlgE.querySelector('[data-fermer]').addEventListener('click', function () { dlgE.close(); });
+    dlgE.querySelector('form').addEventListener('submit', envoyerEmail);
+    $('re-rediger').addEventListener('click', rediger);
+    $('btn-microsoft').addEventListener('click', function () { C.connexionMicrosoft('besoins/fiche.html?id=' + id); });
 
     // Dernier matching déjà fait, s'il existe
     var dernier = await db.from('matchings').select('analyse_besoin, resultats, le').eq('opportunite_id', id).order('le', { ascending: false }).limit(1);
@@ -245,6 +337,8 @@
       if (!u.error && champ === 'etape') { await recharger(); entete(); historique(); }
     });
     $('liste-pos').addEventListener('click', async function (e) {
+      var be = e.target.closest('[data-email-pos]');
+      if (be) return ouvrirEmail(positions.find(function (x) { return x.id === Number(be.dataset.emailPos); }));
       var bm = e.target.closest('[data-mission-pos]');
       if (bm) return creerMission(positions.find(function (x) { return x.id === Number(bm.dataset.missionPos); }));
       var b = e.target.closest('[data-retirer-pos]'); if (!b) return;

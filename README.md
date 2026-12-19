@@ -86,6 +86,7 @@ Modèles dans `supabase/templates/`, à coller dans Supabase › Authentication 
 | `analyser-cv` | Lit un CV (PDF, PDF scanné, Word .docx, texte) déposé dans le bucket `cv`, l'envoie à Claude (`claude-sonnet-5-5`, sortie JSON imposée par schéma) et renvoie la fiche structurée + les doublons possibles (e-mail, téléphone, nom). Réservée aux recruteurs et managers. N'extrait jamais naissance, nationalité, situation familiale, n° de sécurité sociale. |
 | `matcher` | Matching besoin → profils : Claude structure le besoin, la base combine recherche par le sens (vecteurs Mistral) et par mots-clés élargis (`candidats_proches`), puis Claude classe les ~30 meilleurs avec score, points forts, manques et questions d'entretien. Historique dans `matchings`. |
 | `vectoriser` | Calcule les vecteurs `mistral-embed` des profils sans vecteur (nouveaux ou modifiés). Lancée toutes les 5 minutes par pg_cron. |
+| `rediger-email` | Rédige l'e-mail de présentation d'un candidat au client (positionnement, besoin, profil, avis IA ; version anonymisée possible). L'envoi se fait ensuite depuis le navigateur par la boîte Outlook de l'utilisateur (Microsoft Graph, `Mail.Send`, connexion Microsoft via Supabase Auth « azure »), avec copie archivée dans `emails_envoyes`. |
 | `verifier-cles` | Vérifie que `ANTHROPIC_API_KEY` et `MISTRAL_API_KEY` sont présentes et valides, sans les renvoyer. |
 
 Secrets (Supabase › Edge Functions › Secrets) : `ANTHROPIC_API_KEY`, `MISTRAL_API_KEY`. Jamais dans le code.

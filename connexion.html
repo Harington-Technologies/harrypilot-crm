@@ -15,6 +15,12 @@
   <div class="carte">
     <h1 style="font-size: 24px; text-align: center">CRM Harington</h1>
 
+    <button class="bouton" type="button" id="microsoft" style="display: flex; gap: 10px; align-items: center; justify-content: center">
+      <svg width="18" height="18" viewBox="0 0 21 21" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>
+      Se connecter avec Microsoft (Harington)
+    </button>
+    <p class="muted small" style="text-align: center; margin: 0">ou avec votre e-mail et un mot de passe</p>
+
     <form id="form-connexion" novalidate style="display: flex; flex-direction: column; gap: 14px">
       <label>Adresse e-mail<input type="email" name="email" autocomplete="username" required></label>
       <label>Mot de passe<input type="password" name="mdp" autocomplete="current-password" required></label>
@@ -48,7 +54,7 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="assets/js/config.js?v=1"></script>
-<script src="assets/js/crm.js?v=7"></script>
+<script src="assets/js/crm.js?v=8"></script>
 <script>
 (function () {
   'use strict';
@@ -57,6 +63,8 @@
   if (suite && (!/^[a-z0-9/-]+\.html$/.test(suite) || /connexion/.test(suite))) suite = null;
   // Sans destination demandée : la liste des comptes.
   async function aller() { location.replace(suite || 'candidats/index.html'); }
+  // Connexion Microsoft 365 : donne aussi le droit d'envoyer les e-mails de présentation depuis Outlook
+  document.getElementById('microsoft').addEventListener('click', function () { P.connexionMicrosoft(suite || 'candidats/index.html'); });
   var forms = { connexion: 'form-connexion', inscription: 'form-inscription', oubli: 'form-oubli' };
   document.querySelectorAll('[data-vue]').forEach(function (a) {
     a.addEventListener('click', function (e) {

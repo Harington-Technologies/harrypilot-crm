@@ -153,7 +153,44 @@
     return { session: session, profil: profil };
   }
 
+  // ---------- Microsoft 365 (connexion et envoi par Outlook via Microsoft Graph) ----------
+  var SCOPES_MS = 'openid email profile offline_access User.Read Mail.Send';
+  function connexionMicrosoft(page) {
+    return db.auth.signInWithOAuth({ provider: 'azure', options: { scopes: SCOPES_MS, redirectTo: location.origin + '/' + (page || 'candidats/index.html') } });
+  }
+  // Jeton Microsoft Graph de la session (présent si la personne s'est connectée avec Microsoft ; valable environ une heure)
+  async function jetonGraph() {
+    var s = await db.auth.getSession();
+    return (s.data && s.data.session && s.data.session.provider_token) || null;
+  }
+  function base64(buffer) {
+    var octets = new Uint8Array(buffer), s = '';
+    for (var i = 0; i < octets.length; i += 0x8000) s += String.fromCharCode.apply(null, octets.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+  // message : { a: [e-mails], cc: [e-mails], objet, html, pieces: [{ nom, type, contenu (ArrayBuffer) }] }
+  async function envoyerOutlook(message) {
+    var jeton = await jetonGraph();
+    if (!jeton) { var e = new Error('microsoft'); e.code = 'microsoft'; throw e; }
+    var dest = function (l) { return (l || []).map(function (x) { return { emailAddress: { address: x } }; }); };
+    var r = await fetch('https://graph.microsoft.com/v1.0/me/sendMail', {
+      method: 'POST', headers: { Authorization: 'Bearer ' + jeton, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ saveToSentItems: true, message: {
+        subject: message.objet, body: { contentType: 'HTML', content: message.html },
+        toRecipients: dest(message.a), ccRecipients: dest(message.cc),
+        attachments: (message.pieces || []).map(function (p) {
+          return { '@odata.type': '#microsoft.graph.fileAttachment', name: p.nom, contentType: p.type || 'application/octet-stream', contentBytes: base64(p.contenu) };
+        }) } })
+    });
+    if (r.status === 401) { var e2 = new Error('microsoft'); e2.code = 'microsoft'; throw e2; }
+    if (!r.ok) { var t = ''; try { t = (await r.json()).error.message; } catch (x) { /* illisible */ } throw new Error('Outlook a refusé l\'envoi : ' + (t || r.status)); }
+    var moi = await fetch('https://graph.microsoft.com/v1.0/me?$select=mail,userPrincipalName', { headers: { Authorization: 'Bearer ' + jeton } });
+    var m = moi.ok ? await moi.json() : {};
+    return { expediteur: m.mail || m.userPrincipalName || '' };
+  }
+
   window.CRM = {
+    connexionMicrosoft: connexionMicrosoft, jetonGraph: jetonGraph, envoyerOutlook: envoyerOutlook,
     db: db, racine: racine, acces: acces, esc: esc, n0: n0, eur: eur, dateFr: dateFr,
     LIBELLES: LIBELLES, setStatus: setStatus, errText: errText, MENU: MENU,
     listes: listes, libelle: libelle, options: options, nomComplet: nomComplet, tableau: tableau, delai: delai
