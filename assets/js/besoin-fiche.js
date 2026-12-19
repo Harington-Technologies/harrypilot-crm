@@ -97,9 +97,35 @@
           '<td><input data-champ="tjm_propose" type="number" min="0" step="10" value="' + (p.tjm_propose == null ? '' : p.tjm_propose) + '" style="width: 100px"><br><span class="muted small">' + esc(tjmSouhaite) + '</span></td>' +
           '<td>' + (p.score_ia == null ? '—' : '<span title="' + esc((p.avis_ia && p.avis_ia.phrase) || '') + '">' + p.score_ia + '</span>') + '</td>' +
           '<td class="texte"><input data-champ="commentaire" value="' + esc(p.commentaire || '') + '" placeholder="Note…"></td>' +
-          '<td><button class="bouton secondaire" type="button" data-retirer-pos="' + p.id + '" aria-label="Retirer ce positionnement">×</button></td></tr>';
+          '<td><div class="ligne-actions" style="justify-content: flex-end; flex-wrap: nowrap">' +
+          (p.etape === 'gagne' ? '<button class="bouton" type="button" data-mission-pos="' + p.id + '">Créer la mission</button>' : '') +
+          '<button class="bouton secondaire" type="button" data-retirer-pos="' + p.id + '" aria-label="Retirer ce positionnement">×</button></div></td></tr>';
       }).join('') + '</tbody></table>' : '<p class="muted">Aucun candidat positionné. Lancez la recherche de profils ci-dessous ou ajoutez un candidat par son nom.</p>';
     if (derniersResultats.length) $('resultats').innerHTML = R.resultats(derniersResultats, null, { positionnes: idsPositionnes() });
+  }
+
+  // Positionnement gagné : le candidat devient consultant (si besoin) et la mission est créée
+  async function creerMission(p) {
+    var st = $('status-pos');
+    var debut = prompt('Date de début de la mission (AAAA-MM-JJ) :', besoin.date_debut || new Date().toISOString().slice(0, 10));
+    if (!debut) return;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(debut)) { C.setStatus(st, 'Date au format AAAA-MM-JJ.', 'error'); return; }
+    var fin = null;
+    if (besoin.duree_mois) { var d = new Date(debut); d.setMonth(d.getMonth() + besoin.duree_mois); d.setDate(d.getDate() - 1); fin = d.toISOString().slice(0, 10); }
+    try {
+      var r = await db.from('ressources').select('id').eq('candidat_id', p.candidat_id).maybeSingle();
+      var rid = r.data && r.data.id;
+      if (!rid) {
+        var ins = await db.from('ressources').insert({ candidat_id: p.candidat_id, date_entree: debut, etat: 'pipe_arrivee', manager_id: besoin.proprietaire_id }).select('id').single();
+        if (ins.error) throw ins.error;
+        rid = ins.data.id;
+      }
+      var m = await db.from('missions').insert({ ressource_id: rid, compte_id: besoin.compte_id, opportunite_id: id, titre: besoin.titre,
+        date_debut: debut, date_fin_prevue: fin, tjm_vente: p.tjm_propose || besoin.tjm, lieu: besoin.lieu });
+      if (m.error) throw m.error;
+      if (besoin.etape !== 'gagne') await db.from('opportunites').update({ etape: 'gagne' }).eq('id', id);
+      location.href = '../ressources/fiche.html?id=' + rid;
+    } catch (err) { C.setStatus(st, C.errText(err), 'error'); }
   }
 
   async function positionner(candidatId, infosIA) {
@@ -219,6 +245,8 @@
       if (!u.error && champ === 'etape') { await recharger(); entete(); historique(); }
     });
     $('liste-pos').addEventListener('click', async function (e) {
+      var bm = e.target.closest('[data-mission-pos]');
+      if (bm) return creerMission(positions.find(function (x) { return x.id === Number(bm.dataset.missionPos); }));
       var b = e.target.closest('[data-retirer-pos]'); if (!b) return;
       if (!confirm('Retirer ce candidat du besoin ?')) return;
       var d = await db.from('positionnements').delete().eq('id', Number(b.dataset.retirerPos));

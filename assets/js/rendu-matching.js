@@ -31,7 +31,11 @@
       return '<div class="carte" style="gap: 10px">' +
         '<div class="ligne-actions" style="justify-content: space-between; align-items: flex-start">' +
           '<div><span class="muted small">#' + (i + 1) + '</span> <a href="../candidats/fiche.html?id=' + r.id + '"><strong style="font-size: 18px">' +
-            esc([r.prenom, r.nom].filter(Boolean).join(' ')) + '</strong></a><br><span class="muted">' +
+            esc([r.prenom, r.nom].filter(Boolean).join(' ')) + '</strong></a>' +
+            (r.ressource ? ' <span class="badge ' + (r.ressource.etat === 'intercontrat' ? 'alerte' : 'etape-embauche') + '">Consultant Harington · ' +
+              (r.ressource.etat === 'intercontrat' ? 'intercontrat' + (r.ressource.jours_intercontrat ? ' depuis ' + r.ressource.jours_intercontrat + ' j' : '')
+               : r.ressource.etat === 'en_mission' ? 'libre le ' + C.dateFr(r.ressource.mission_fin) : 'arrivée prévue') + '</span>' : '') +
+            '<br><span class="muted">' +
             esc([r.titre, r.ville, r.experience_annees != null ? r.experience_annees + ' ans d\'exp.' : null,
                  r.disponibilite ? C.libelle('disponibilite', r.disponibilite) : null].filter(Boolean).join(' · ')) + '</span></div>' +
           '<div style="text-align: right; min-width: 150px">' + (opts ? ((opts.positionnes || []).indexOf(r.id) >= 0

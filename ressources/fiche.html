@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Consultant — CRM Harington</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Roboto+Slab:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/crm.css?v=8">
+</head>
+<body data-racine="../">
+<div class="app">
+  <nav class="nav" id="nav" aria-label="CRM"></nav>
+  <main>
+    <div class="entete">
+      <div><a class="small" href="index.html">← Consultants</a><h1 id="nom">…</h1><span class="muted" id="sous-titre"></span></div>
+      <div class="actions">
+        <label>État<select id="etat"></select></label>
+        <label>Manager<select id="manager"><option value="">—</option></select></label>
+        <label>Référent RH<select id="rh"><option value="">—</option></select></label>
+      </div>
+    </div>
+    <p class="status" id="status-entete" role="status"></p>
+    <div id="alerte"></div>
+
+    <div class="carte">
+      <div class="ligne-actions" style="justify-content: space-between"><h2>Missions</h2>
+        <button class="bouton secondaire" type="button" id="nouvelle-mission">+ Nouvelle mission</button></div>
+      <div class="tableau" id="liste-missions"></div>
+    </div>
+
+    <div class="colonnes">
+      <form class="carte" id="form-emploi" novalidate>
+        <h2>Emploi</h2>
+        <div class="champs" style="grid-template-columns: 1fr 1fr">
+          <label>Type<select name="type"></select></label>
+          <label>Contrat<select name="contrat"></select></label>
+          <label>Agence<input name="agence"></label>
+          <label>E-mail professionnel<input name="email_pro" type="email"></label>
+          <label>Date d'entrée<input name="date_entree" type="date"></label>
+          <label>Date de sortie<input name="date_sortie" type="date"></label>
+          <label>Motif de sortie<input name="motif_sortie"></label>
+          <label>Société (sous-traitant)<input name="societe_portage"></label>
+          <label style="grid-column: 1 / -1">Notes<textarea name="notes" rows="3"></textarea></label>
+        </div>
+        <div class="ligne-actions"><button class="bouton" type="submit">Enregistrer</button><p class="status" role="status"></p></div>
+      </form>
+      <div class="liste-items">
+        <form class="carte cache" id="form-couts" novalidate>
+          <h2>Coûts <span class="muted small" style="font-weight: 400">(visible des managers seulement)</span></h2>
+          <div class="champs" style="grid-template-columns: 1fr 1fr">
+            <label>Coût journalier (€)<input name="cout_journalier" type="number" min="0" step="1"></label>
+            <label>Salaire annuel brut (€)<input name="salaire_annuel" type="number" min="0" step="100"></label>
+            <label>TJM de vente cible (€)<input name="tjm_cible" type="number" min="0" step="10"></label>
+          </div>
+          <p class="muted small" id="marge" style="margin: 0"></p>
+          <div class="ligne-actions"><button class="bouton" type="submit">Enregistrer</button><p class="status" role="status"></p></div>
+        </form>
+        <div class="carte">
+          <h2>Profil</h2>
+          <div id="profil"></div>
+          <a class="bouton secondaire" id="lien-profil" href="#">Compétences, CV, expériences et actions →</a>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<dialog id="dlg-mission">
+  <form class="carte" method="dialog" novalidate>
+    <h2 data-titre>Nouvelle mission</h2>
+    <div class="champs" style="grid-template-columns: 1fr 1fr">
+      <label style="grid-column: 1 / -1">Intitulé<input name="titre" required></label>
+      <label style="grid-column: 1 / -1">Client<input name="compte" list="dl-comptes" autocomplete="off"><datalist id="dl-comptes"></datalist></label>
+      <label>Début<input name="date_debut" type="date" required></label>
+      <label>Fin prévue<input name="date_fin_prevue" type="date"></label>
+      <label>TJM de vente (€)<input name="tjm_vente" type="number" min="0" step="10"></label>
+      <label>Lieu<input name="lieu"></label>
+      <label>Fin réelle (mission terminée)<input name="date_fin_reelle" type="date"></label>
+    </div>
+    <div class="ligne-actions"><button class="bouton" type="submit">Enregistrer</button><button class="bouton secondaire" type="button" data-fermer>Annuler</button></div>
+    <p class="status" role="status"></p>
+  </form>
+</dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="../assets/js/config.js?v=1"></script>
+<script src="../assets/js/crm.js?v=7"></script>
+<script src="../assets/js/commerce.js?v=1"></script>
+<script src="../assets/js/ressource-fiche.js?v=1"></script>
+</body>
+</html>

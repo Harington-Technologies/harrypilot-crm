@@ -90,10 +90,12 @@ async function claude(cle: string, system: string, contenu: string, schema: unkn
 }
 
 // deno-lint-ignore no-explicit-any
-function ficheCourte(c: any, exps: any[], langues: any[]) {
+function ficheCourte(c: any, exps: any[], langues: any[], res: any) {
   const l = (a: string[] | null) => (a ?? []).slice(0, 25).join(', ');
   return [
-    `### Candidat ${c.id}`,
+    `### Candidat ${c.id} — ${[c.prenom, c.nom].filter(Boolean).join(' ')}`,
+    res ? `CONSULTANT HARINGTON (salarié) — ${res.etat === 'intercontrat' ? `en INTERCONTRAT depuis ${res.jours_intercontrat ?? 0} jours, disponible tout de suite`
+      : res.etat === 'en_mission' ? `en mission jusqu'au ${res.mission_fin ?? '?'}` : `arrivée prévue le ${res.date_entree ?? '?'}`}` : '',
     `Titre : ${c.titre ?? '—'} | Expérience : ${c.experience_annees ?? '?'} ans | Ville : ${c.ville ?? '?'} ${c.pays ?? ''}`,
     `Disponibilité : ${c.disponibilite ?? 'inconnue'} | Étape : ${c.etape} | TJM souhaité : ${c.tjm_souhaite_min ?? '?'}-${c.tjm_souhaite_max ?? '?'}`,
     `Compétences : ${l(c.competences)}`,
@@ -152,27 +154,32 @@ Deno.serve(async (req) => {
     const ids = (proches.data ?? []).map((x: { id: number }) => x.id);
     if (!ids.length) return json({ analyse, resultats: [], examines: 0, sens: !!vecteur, conseil: 'Aucun profil proche dans la base. Élargissez les critères ou lancez un sourcing.' });
 
-    const [{ data: cands }, { data: exps }, { data: langues }] = await Promise.all([
+    const [{ data: cands }, { data: exps }, { data: langues }, { data: ress }] = await Promise.all([
       db.from('candidats').select('id, prenom, nom, titre, ville, pays, experience_annees, disponibilite, etape, competences, outils, domaines_expertise, resume, tjm_souhaite_min, tjm_souhaite_max, derniere_interaction_le').in('id', ids),
       db.from('candidat_experiences').select('candidat_id, poste, societe, debut, fin, competences, ordre').in('candidat_id', ids).order('ordre'),
       db.from('candidat_langues').select('candidat_id, langue, niveau').in('candidat_id', ids),
+      db.from('ressources_vue').select('id, candidat_id, etat, jours_intercontrat, mission_fin, date_entree').in('candidat_id', ids),
     ]);
+    // deno-lint-ignore no-explicit-any
+    const ressParCandidat = new Map((ress ?? []).map((r: any) => [r.candidat_id, r]));
     // deno-lint-ignore no-explicit-any
     const parId = new Map((cands ?? []).map((c: any) => [c.id, c]));
     const fiches = ids.filter((i: number) => parId.has(i)).map((i: number) => ficheCourte(parId.get(i),
       // deno-lint-ignore no-explicit-any
-      (exps ?? []).filter((e: any) => e.candidat_id === i), (langues ?? []).filter((x: any) => x.candidat_id === i))).join('\n\n');
+      (exps ?? []).filter((e: any) => e.candidat_id === i), (langues ?? []).filter((x: any) => x.candidat_id === i), ressParCandidat.get(i))).join('\n\n');
 
     // 3. Classement expliqué
     const c = await claude(cleA,
-      "Tu es un recruteur senior d'Harington. Tu compares des profils à un besoin client et tu classes les meilleurs. Sois exigeant et factuel : une compétence indispensable absente fait baisser nettement le score. Tiens compte de la disponibilité, de la séniorité, du lieu et des langues. Réponds en français. Ne cite que des faits présents dans les fiches.",
+      "Tu es un recruteur senior d'Harington. Tu compares des profils à un besoin client et tu classes les meilleurs. Sois exigeant et factuel : une compétence indispensable absente fait baisser nettement le score. Tiens compte de la disponibilité, de la séniorité, du lieu et des langues. À adéquation proche, place devant les CONSULTANTS HARINGTON en intercontrat : ils sont déjà salariés et coûtent tant qu'ils n'ont pas de mission ; signale-le dans la phrase. Réponds en français. Ne cite que des faits présents dans les fiches. Dans les phrases et le conseil, désigne les personnes par leur prénom et leur nom, jamais par leur numéro.",
       `<besoin_structure>\n${JSON.stringify(analyse)}\n</besoin_structure>\n<besoin_original>\n${texteBesoin.slice(0, 6000)}\n</besoin_original>\n<profils>\n${fiches}\n</profils>\nClasse les ${Math.min(Number(nombre) || 10, 15)} profils les plus pertinents (moins s'il n'y en a pas assez de pertinents), du meilleur au moins bon.`,
       SCHEMA_CLASSEMENT, 8000);
 
     // deno-lint-ignore no-explicit-any
     const resultats = c.donnees.classement.filter((x: any) => parId.has(x.id)).map((x: any) => {
       const k = parId.get(x.id);
+      const rs = ressParCandidat.get(x.id);
       return { ...x, prenom: k.prenom, nom: k.nom, titre: k.titre, ville: k.ville, disponibilite: k.disponibilite,
+               ressource: rs ? { id: rs.id, etat: rs.etat, jours_intercontrat: rs.jours_intercontrat, mission_fin: rs.mission_fin } : null,
                experience_annees: k.experience_annees, etape: k.etape, derniere_interaction_le: k.derniere_interaction_le };
     });
 

@@ -67,7 +67,7 @@
       { nom: 'Contacts', href: 'contacts/index.html' }
     ] },
     { section: 'Ressources', items: [
-      { nom: 'Consultants', href: 'ressources/index.html', avenir: true }
+      { nom: 'Consultants', href: 'ressources/index.html', actif: ['ressources/fiche.html'] }
     ] }
   ];
   function menu(profil, page) {

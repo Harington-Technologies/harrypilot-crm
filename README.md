@@ -28,11 +28,12 @@ Projet séparé du portail du siège ([my.harrypilot.fr](https://my.harrypilot.f
 | `besoins/index.html` + `besoins.js` | Besoins : liste (ouverts par défaut), création avec pré-remplissage IA depuis l'e-mail du client (société et contact repérés, créés si absents) |
 | `besoins/fiche.html` + `besoin-fiche.js` | Fiche besoin : état et commercial (champs distincts, état historisé), détail, matching IA rattaché au besoin, suivi |
 | `positionnements/` + `positionnements.js` | Positionnements : vue d'ensemble (en cours par défaut), changement d'étape en ligne. Sur la fiche besoin : positionner depuis le matching (score et avis IA conservés) ou par nom ; étape et « suivi par » distincts, historisés ; le besoin passe à « positionné » dès qu'un CV part |
+| `ressources/` + `ressources.js`, `ressource-fiche.js` | Consultants : tuiles (occupation, intercontrat, fins de mission < 30/60 j), liste ; fiche avec état / manager / RH distincts, missions (prolonger, terminer), coûts réservés aux managers (table `ressource_couts`), lien vers le profil. Chaque ressource s'appuie sur une fiche candidat (profil, CV, vecteur). Conversion candidat → consultant, création de mission depuis un positionnement gagné. États recalculés chaque nuit ; le matching place devant les consultants en intercontrat |
 | `comptes/` + `comptes.js`, `compte-fiche.js` | Comptes : liste (contacts, besoins ouverts), fiche avec contacts, besoins et suivi commercial |
 | `contacts/` + `contacts.js` | Contacts : recherche (nom, société, fonction, e-mail), création et modification (`commerce.js`) |
 | `supabase/migrations/` | Schéma de la base, une migration par fichier (`AAAAMMJJHHMMSS_nom.sql`) |
 
-Rubrique à construire : **Ressources** (consultants). Elles sont déjà dans le menu (`CRM.MENU`, marquées `avenir`).
+Les trois modules retenus (Recrutement, Commerce, Ressources) sont en place. Reste : reprise Boond, CV au format Harington, envoi des e-mails de présentation. Elles sont déjà dans le menu (`CRM.MENU`, marquées `avenir`).
 À venir côté IA : convertisseur de CV (Claude), recherche sémantique (colonne `candidats.embedding`, 1024 dimensions) et matching besoin → profils.
 
 ## Modèle de données

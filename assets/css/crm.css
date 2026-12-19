@@ -145,3 +145,11 @@ details summary { cursor: pointer; color: var(--bleu); }
 .badge.statut-client { background: #E3F1EA; color: var(--vert); }
 .badge.statut-lien_moyen, .badge.statut-partenaire { background: #E6EEF8; color: var(--bleu); }
 .badge.statut-archive, .badge.statut-fournisseur { background: var(--trait); color: var(--texte-2); }
+
+/* Ressources */
+.tuiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.tuile { display: flex; flex-direction: column; gap: 4px; text-align: left; background: #fff; border: 1px solid var(--bord); border-radius: var(--rayon); padding: 14px 16px; cursor: pointer; font: inherit; color: var(--texte); }
+.tuile strong { font-size: 28px; font-weight: 600; }
+.tuile.active { outline: 2px solid var(--bleu); }
+.tuile.alerte strong { color: var(--rouge); }
+span.alerte, strong.alerte { color: var(--rouge); }

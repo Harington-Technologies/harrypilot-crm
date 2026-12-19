@@ -158,6 +158,30 @@
     }).join('') : '<p class="muted">Aucune action.</p>';
   }
 
+  // ---------- Lien avec le module Ressources ----------
+  async function blocRessource() {
+    var r = await db.from('ressources_vue').select('id, etat, mission_client, mission_fin, jours_intercontrat').eq('candidat_id', id).maybeSingle();
+    if (r.data) {
+      var x = r.data;
+      $('bloc-ressource').innerHTML = '<div class="ligne-actions"><span class="badge etape-embauche">Consultant Harington</span> <span class="small">' +
+        esc(C.libelle('etat_ressource', x.etat)) + (x.etat === 'en_mission' && x.mission_client ? ' chez ' + esc(x.mission_client) + (x.mission_fin ? ' jusqu\'au ' + C.dateFr(x.mission_fin) : '') : '') +
+        (x.etat === 'intercontrat' ? ' depuis ' + (x.jours_intercontrat || 0) + ' jours' : '') + '</span> <a href="../ressources/fiche.html?id=' + x.id + '">Fiche consultant →</a></div>';
+    } else if (peutModifier) {
+      $('bloc-ressource').innerHTML = '<div class="ligne-actions"><button class="bouton secondaire" type="button" id="convertir">Embaucher : convertir en consultant</button>' +
+        '<span class="muted small">Le profil, les CV et l\'historique sont conservés.</span></div>';
+      $('convertir').addEventListener('click', async function () {
+        var debut = prompt('Date d\'entrée (AAAA-MM-JJ) :', new Date().toISOString().slice(0, 10));
+        if (!debut) return;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(debut)) { alert('Date au format AAAA-MM-JJ.'); return; }
+        var ins = await db.from('ressources').insert({ candidat_id: id, date_entree: debut, contrat: cand.contrat_souhaite || 'cdi', agence: cand.agence,
+          email_pro: null, etat: debut > new Date().toISOString().slice(0, 10) ? 'pipe_arrivee' : 'intercontrat',
+          intercontrat_depuis: debut > new Date().toISOString().slice(0, 10) ? null : debut }).select('id').single();
+        if (ins.error) { C.setStatus($('status-entete'), C.errText(ins.error), 'error'); return; }
+        location.href = '../ressources/fiche.html?id=' + ins.data.id;
+      });
+    }
+  }
+
   async function positionnements() {
     var r = await db.from('positionnements').select('id, etape, score_ia, cree_le, responsable_id, besoin:opportunites(id, reference, titre, etape, compte:comptes(nom))')
       .eq('candidat_id', id).order('cree_le', { ascending: false });
@@ -201,7 +225,7 @@
       'linkedin', 'presentation_client', 'note', 'rappel'].map(function (k) { return '<option value="' + k + '">' + esc(C.LIBELLES.activite[k]) + '</option>'; }).join('');
 
     entete(); remplirProfil();
-    viviers(); langues(); experiences(); cvs(); actions(); historique(); positionnements();
+    viviers(); langues(); experiences(); cvs(); actions(); historique(); positionnements(); blocRessource();
 
     var tous = await db.from('viviers').select('id, nom').eq('archive', false).order('nom');
     $('ajout-vivier').insertAdjacentHTML('beforeend', (tous.data || []).map(function (x) { return '<option value="' + x.id + '">' + esc(x.nom) + '</option>'; }).join(''));

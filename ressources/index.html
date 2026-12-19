@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Consultants — CRM Harington</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Roboto+Slab:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/crm.css?v=8">
+</head>
+<body data-racine="../">
+<div class="app">
+  <nav class="nav" id="nav" aria-label="CRM"></nav>
+  <main>
+    <div class="entete">
+      <div><span class="muted small">Ressources</span><h1>Consultants <span class="muted" id="total" style="font-weight: 400"></span></h1></div>
+    </div>
+    <div class="tuiles" id="tuiles"></div>
+    <div class="carte">
+      <div class="filtres">
+        <label class="recherche">Recherche<input type="search" id="q" placeholder="Nom, compétence, client…" autocomplete="off"></label>
+        <label>État<select id="f-etat"></select></label>
+        <label>Agence<select id="f-agence"><option value="">Toutes</option></select></label>
+        <label>Manager<select id="f-manager"><option value="">Tous</option></select></label>
+      </div>
+    </div>
+    <div class="carte"><div class="tableau" id="liste"><p class="muted">Chargement…</p></div></div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="../assets/js/config.js?v=1"></script>
+<script src="../assets/js/crm.js?v=7"></script>
+<script src="../assets/js/ressources.js?v=1"></script>
+</body>
+</html>

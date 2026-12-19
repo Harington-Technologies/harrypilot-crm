@@ -4,6 +4,7 @@
 delete from public.matchings where opportunite_id in (select id from public.opportunites where boond_id like 'demo-%');
 delete from public.activites where opportunite_id in (select id from public.opportunites where boond_id like 'demo-%')
    or compte_id in (select id from public.comptes where boond_id like 'demo-%');
+delete from public.ressources where boond_id like 'demo-%';
 delete from public.opportunites where boond_id like 'demo-%';
 delete from public.contacts where boond_id like 'demo-%';
 delete from public.comptes where boond_id like 'demo-%';
